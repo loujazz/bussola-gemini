@@ -51,9 +51,13 @@
         .cursor-crosshair { cursor: crosshair; }
         .transition-all-300 { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 
+        :root { --sh-1: 0 1px 2px rgba(31,42,46,.05), 0 6px 20px rgba(31,42,46,.07); --sh-2: 0 2px 6px rgba(31,42,46,.10), 0 14px 34px rgba(31,42,46,.14); }
+        .ic { width: 18px; height: 18px; flex: none; }
+        .ic-sm { width: 15px; height: 15px; flex: none; }
+
         /* Pannelli */
-        .panel { background: #FAF7F0; border: 1px solid #DDD3BF; border-radius: 18px; box-shadow: 0 1px 0 rgba(60,45,20,.05), 0 10px 28px -16px rgba(60,45,20,.22); }
-        .well  { background: #F3EEE2; border: 1px solid #DDD3BF; border-radius: 12px; }
+        .panel { background: #FFFDF8; border-radius: 22px; box-shadow: var(--sh-1); }
+        .well  { background: #F4EFE4; border-radius: 16px; }
         .eyebrow { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #D2471C; }
         .label { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #6A6F66; }
 
@@ -67,36 +71,65 @@
             background-position: center center;
         }
 
-        /* Bottoni */
-        .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: #FFFDF8; color: #1F2A2E; border: 1px solid #DDD3BF; border-radius: 10px; padding: 6px 11px; font-size: 12px; font-weight: 600; line-height: 1.2; transition: background .15s, border-color .15s, color .15s; }
-        .btn:hover { background: #fff; border-color: #C9BDA4; }
-        .btn:focus-visible, .seg-btn:focus-visible, .tab:focus-visible, .step:focus-visible { outline: 2px solid #D2471C; outline-offset: 2px; }
-        .btn-square { width: 30px; height: 30px; padding: 0; justify-content: center; font-size: 15px; }
+        /* Bottoni: principale (scuro), secondario (tinta tenue), terziario (solo testo/icona) */
+        .btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; min-height: 40px; background: #F1EBDE; color: #1F2A2E; border: 0; border-radius: 12px; padding: 0 14px; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background .15s, color .15s, transform .1s; }
+        .btn:hover { background: #E9E1D1; }
+        .btn:active, .seg-btn:active, .dock-btn:active, .stepper button:active { transform: scale(.96); }
+        .btn:focus-visible, .seg-btn:focus-visible, .tab:focus-visible, .dock-btn:focus-visible, .stepper button:focus-visible { outline: 2px solid #D2471C; outline-offset: 2px; }
+        .btn-square { width: 40px; padding: 0; justify-content: center; }
+        .btn-primary { background: #1F2A2E; color: #FAF7F0; }
+        .btn-primary:hover { background: #2C3A3F; }
+        .btn-ghost { background: transparent; color: #6A6F66; }
+        .btn-ghost:hover { background: #F1EBDE; color: #1F2A2E; }
+        .btn-sea { background: #E7EEF5; color: #2B5F8E; }
+        .btn-sea:hover { background: #DBE6F0; }
+        .btn-accent { background: #F8E8E0; color: #D2471C; }
+        .btn-accent:hover { background: #F3DCD0; }
 
-        /* Gruppo segmentato (scelta mappa) */
+        /* Selettori segmentati con indicatore che scorre (schede, mappe, livello) */
         .seg::-webkit-scrollbar, nav::-webkit-scrollbar { display: none; }
-        .seg { scrollbar-width: none; display: inline-flex; align-items: stretch; background: #FFFDF8; border: 1px solid #DDD3BF; border-radius: 10px; overflow: hidden; }
-        .seg-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding: 6px 11px; font-size: 12px; font-weight: 600; color: #1F2A2E; cursor: pointer; transition: background .15s, color .15s; }
-        .seg-btn + .seg-btn { border-left: 1px solid #E6DECD; }
-        .seg-btn:hover { background: #F6F1E6; }
-        .seg-btn.is-active { background: #1F2A2E; color: #FAF7F0; }
-        .seg-btn.is-active .hint { color: #B9B4A6; }
-        .seg-btn .hint { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400; color: #9A9A8C; }
+        .seg { scrollbar-width: none; position: relative; display: inline-flex; align-items: stretch; gap: 2px; padding: 4px; background: #EDE6D7; border-radius: 14px; overflow-x: auto; }
+        .seg-ind { position: absolute; z-index: 0; left: 0; top: 0; border-radius: 10px; background: #1F2A2E; box-shadow: 0 1px 2px rgba(0,0,0,.15), 0 3px 8px rgba(31,42,46,.18); pointer-events: none; opacity: 0; }
+        .seg-ind.is-ready { transition: transform .28s cubic-bezier(.3,.7,.2,1), width .28s cubic-bezier(.3,.7,.2,1), opacity .15s; }
+        .seg-btn, .tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 10px; font-weight: 600; color: #4C544F; cursor: pointer; transition: color .2s, background .15s; }
+        .seg-btn { padding: 8px 13px; font-size: 13px; }
+        .tab { padding: 8px 15px; font-size: 13px; }
+        .seg-btn:hover:not(.is-active), .tab:hover:not(.is-active) { color: #1F2A2E; }
+        .seg-btn.is-active, .tab.is-active { color: #FAF7F0; }
+        .seg:not(.has-ind) .is-active { background: #1F2A2E; }
+        .seg-btn:disabled { opacity: .45; cursor: not-allowed; }
+        .seg-btn .hint { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400; color: inherit; opacity: .6; }
 
-        /* Tab di navigazione */
-        .tab { padding: 7px 14px; font-size: 13px; font-weight: 600; color: #6A6F66; border-radius: 8px; white-space: nowrap; transition: background .15s, color .15s; }
-        .tab:hover { color: #1F2A2E; }
-        .tab.is-active { background: #1F2A2E; color: #FAF7F0; }
+        /* Superfici fluttuanti sopra il tavolo */
+        .float { background: rgba(255,253,248,.86); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); box-shadow: var(--sh-2); border-radius: 16px; }
+        #map-toolbar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; max-width: calc(100% - 24px); }
+        #map-toolbar .seg { background: transparent; max-width: 100%; }
+        .dock { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; gap: 2px; padding: 6px; }
+        .dock-group { display: contents; }
+        .dock-sep { flex: none; height: 1px; background: #E3DACA; margin: 4px 6px; }
+        .dock-btn { position: relative; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: #3B4549; cursor: pointer; transition: background .15s, color .15s, transform .1s; }
+        .dock-btn:hover, .dock-btn.is-open { background: #EFE8DA; color: #1F2A2E; }
+        .dock-btn:has(input:checked) { background: #1F2A2E; color: #FAF7F0; }
+        .dock-btn:has(input:focus-visible) { outline: 2px solid #D2471C; outline-offset: 2px; }
+        .dock-tip { position: absolute; left: 52px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: #1F2A2E; color: #FAF7F0; font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-radius: 8px; pointer-events: none; opacity: 0; transition: opacity .12s; }
+        .dock-btn:hover .dock-tip { opacity: 1; }
+        .dock-pop { position: absolute; left: 64px; z-index: 21; width: 232px; padding: 12px 14px 12px; }
+        .dock-pop-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 600; color: #1F2A2E; margin-bottom: 6px; }
+        #canvas-container.field-mode #view-toggles { display: none; }
+
+        /* Schede di navigazione: in alto su schermi grandi, in basso su telefono */
+        .tabbar { display: none; }
 
         /* Chip di stato */
         .chip.hidden { display: none; }
-        .chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: #F3EEE2; border: 1px solid #DDD3BF; border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 600; color: #1F2A2E; }
+        .chip { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; background: #F3EEE2; border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-weight: 600; color: #1F2A2E; }
+        #compass-status { top: 72px; background: rgba(255,253,248,.88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--sh-2); }
         .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
 
         /* Schede componenti */
-        .part-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; background: #FFFDF8; border: 1px solid #E3DAC7; border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s; }
-        .part-card:hover { border-color: #C9BDA4; background: #fff; }
-        .part-num { flex: none; width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #F3EEE2; color: #1F2A2E; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; transition: background .15s, color .15s; }
+        .part-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #F7F3EA; border: 1px solid transparent; border-radius: 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+        .part-card:hover { background: #F1EBDE; }
+        .part-num { flex: none; width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #FFFDF8; color: #1F2A2E; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 600; transition: background .15s, color .15s; }
         .part-name { font-size: 12.5px; font-weight: 600; color: #1F2A2E; line-height: 1.2; }
         .part-opt { font-size: 10px; color: #9A9A8C; font-weight: 500; margin-left: 4px; }
         .part-arrow { color: #C3B9A3; font-size: 12px; transition: color .15s, transform .15s; }
@@ -109,29 +142,51 @@
         .hotspot:hover { fill: rgba(210,71,28,.35); }
         .hotspot.is-active { fill: rgba(210,71,28,.55); stroke: #fff; }
 
-        /* Badge dei passi dell'esercizio */
-        .badge { font-size: 11px; font-weight: 600; white-space: nowrap; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; flex: none; align-self: center; font-variant-numeric: tabular-nums; }
-        .badge-idle { color: #9A9A8C; background: #F3EEE2; border-color: #E3DAC7; }
-        .badge-ok   { color: #2E6B4F; background: #E4EFE7; border-color: #BFD8C8; }
-        .badge-err  { color: #B33A15; background: #F8E6DE; border-color: #EBC6B6; }
+        /* Passi dell'esercizio come percorso: pallino vuoto → arancione → verde con spunta */
+        .steps { margin: 0; padding: 0; list-style: none; }
+        .step-item { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; padding: 2px 0 16px; position: relative; }
+        .step-item:last-child { padding-bottom: 2px; }
+        .step-item:not(:last-child)::before { content: ''; position: absolute; left: 14px; top: 34px; bottom: 2px; width: 2px; border-radius: 2px; background: #E5DDCC; transition: background .2s; }
+        .step-item:has(.badge-ok):not(:last-child)::before { background: #9CC3AB; }
+        .step-dot { width: 30px; height: 30px; border-radius: 999px; border: 2px solid #DCD2BF; background: #FFFDF8; display: inline-flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #9A9A8C; transition: background .2s, border-color .2s, color .2s, box-shadow .2s; }
+        .step-dot .ic { display: none; width: 16px; height: 16px; }
+        .step-item:has(.badge-ok) .step-dot { background: #2E6B4F; border-color: #2E6B4F; color: #fff; }
+        .step-item:has(.badge-ok) .step-dot .step-n { display: none; }
+        .step-item:has(.badge-ok) .step-dot .ic { display: block; }
+        .step-item:has(.badge-err) .step-dot { border-color: #D2471C; color: #D2471C; background: #FBEEE8; box-shadow: 0 0 0 4px rgba(210,71,28,.12); }
+        .step-title { font-size: 14px; font-weight: 600; color: #1F2A2E; line-height: 1.3; padding-top: 4px; }
+        .step-text { font-size: 12.5px; color: #6A6F66; line-height: 1.4; margin-top: 1px; }
+        .badge { display: inline-flex; margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 600; white-space: nowrap; padding: 3px 9px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+        .badge-idle { color: #8A8A7E; background: #F1EBDE; }
+        .badge-ok   { color: #2E6B4F; background: #E3EFE7; }
+        .badge-err  { color: #B83D17; background: #FBEEE8; }
+
+        /* Regolazione angoli: [ − 47° + ] con cursore sottile sotto */
+        .stepper { display: inline-flex; align-items: center; background: #F1EBDE; border-radius: 14px; padding: 3px; flex: none; }
+        .stepper button { width: 38px; height: 38px; border-radius: 11px; color: #3B4549; display: inline-flex; align-items: center; justify-content: center; transition: background .15s, box-shadow .15s, transform .1s; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+        .stepper button:hover { background: #FFFDF8; box-shadow: var(--sh-1); }
+        .stepper-val { min-width: 64px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600; color: #1F2A2E; padding: 4px; border-radius: 8px; cursor: text; }
+        .stepper-val:hover { background: #FFFDF8; }
+        .stepper-input { width: 64px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 600; color: #1F2A2E; background: #FFFDF8; border-radius: 8px; padding: 4px; outline: 2px solid #D2471C; }
+        .stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
         /* Interruttori */
-        .switch-track { width: 30px; height: 17px; border-radius: 999px; background: #DDD3BF; position: relative; transition: background .15s; flex: none; }
-        .switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: transform .15s; }
-        .peer:checked + .switch-track { background: #D2471C; }
-        .peer:checked + .switch-track::after { transform: translateX(13px); }
+        .switch-track { width: 38px; height: 22px; border-radius: 999px; background: #DDD3BF; position: relative; transition: background .2s; flex: none; }
+        .switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.3,.7,.2,1); }
+        .peer:checked + .switch-track { background: #2E6B4F; }
+        .peer:checked + .switch-track::after { transform: translateX(16px); }
         .peer:focus-visible + .switch-track { outline: 2px solid #D2471C; outline-offset: 2px; }
 
         /* Slider */
-        input[type="range"] { -webkit-appearance: none; appearance: none; height: 18px; background: transparent; cursor: pointer; }
-        input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: #DDD3BF; }
-        input[type="range"]::-moz-range-track { height: 4px; border-radius: 999px; background: #DDD3BF; }
-        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 999px; background: #FFFDF8; border: 2px solid #D2471C; box-shadow: 0 1px 3px rgba(60,45,20,.25); }
-        input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: #FFFDF8; border: 2px solid #D2471C; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; cursor: pointer; }
+        input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: #E5DDCC; }
+        input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: #E5DDCC; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 999px; background: #FFFDF8; border: 0; box-shadow: 0 0 0 1px rgba(31,42,46,.12), 0 2px 6px rgba(31,42,46,.25); }
+        input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 999px; background: #FFFDF8; border: 0; box-shadow: 0 0 0 1px rgba(31,42,46,.12), 0 2px 6px rgba(31,42,46,.25); }
         input[type="range"]:focus-visible { outline: 2px solid #D2471C; outline-offset: 3px; border-radius: 4px; }
 
         /* Campo numerico */
-        .field { width: 100%; background: #FFFDF8; border: 1px solid #DDD3BF; border-radius: 8px; padding: 7px 10px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #1F2A2E; }
+        .field { width: 100%; min-height: 40px; background: #F4EFE4; border: 1px solid transparent; border-radius: 12px; padding: 8px 12px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #1F2A2E; }
         .field:focus { outline: none; border-color: #D2471C; box-shadow: 0 0 0 3px rgba(210,71,28,.15); }
 
         @keyframes snapFlash {
@@ -144,6 +199,42 @@
         #canvas-container.field-mode.is-grabbing, #canvas-container.field-mode.is-grabbing * { cursor: grabbing; }
         #canvas-container.field-mode #compass-status { top: 44px; }
         #canvas-container.field-mode.field-expert #compass-status { top: 12px; }
+        #field-minimap { background: rgba(255,253,248,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--sh-2); border-radius: 16px; }
+
+        /* Telefono: tavolo a tutto schermo, schede in basso, colonna destra come pannello che sale */
+        .sheet-handle, .sheet-footer { display: none; }
+        @media (max-width: 639px) {
+            #main-header { padding-top: 8px; padding-bottom: 8px; }
+            #main-header nav, #main-header p, body > footer { display: none; }
+            main { padding: 8px 8px 0 !important; }
+            #workspace-panel { padding: 0 !important; min-height: 0 !important; border-radius: 18px; overflow: hidden; }
+            #canvas-container { height: calc(100dvh - 60px - 64px - var(--sheet-peek, 34dvh) - 2px) !important; border-radius: 18px; }
+            #sidebar-panel { position: fixed; left: 0; right: 0; bottom: 64px; z-index: 40; height: var(--sheet-h, 34dvh); overflow-y: auto; overscroll-behavior: contain; gap: 0 !important;
+                             background: #FFFDF8; border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgba(31,42,46,.16); transition: height .28s cubic-bezier(.3,.7,.2,1); }
+            #sidebar-panel.is-dragging { transition: none; }
+            #sidebar-panel > section { box-shadow: none; border-radius: 0; padding-top: 12px; }
+            .sheet-handle { display: flex; position: sticky; top: 0; z-index: 2; justify-content: center; padding: 10px 0 6px; background: #FFFDF8; cursor: grab; touch-action: none; }
+            .sheet-handle span { width: 40px; height: 5px; border-radius: 9px; background: #D8CFBD; }
+            .sheet-footer { display: block; text-align: center; font-size: 11px; color: #9A9A8C; padding: 8px 0 18px; }
+            .tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; height: 64px; z-index: 50; padding: 6px 6px 8px;
+                      background: rgba(255,253,248,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #ECE4D4; }
+            .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: #7B7F76; }
+            .tabbar .pill { width: 52px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; transition: background .2s, color .2s; }
+            .tabbar button.is-active { color: #1F2A2E; }
+            .tabbar button.is-active .pill { background: #1F2A2E; color: #FAF7F0; }
+            #map-toolbar { top: 8px; }
+            #map-toolbar .seg-btn { padding: 7px 10px; }
+            #map-toolbar .seg-btn .ic-sm, #map-toolbar .hint { display: none; }
+            #compass-status { top: 62px; }
+            .dock { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); flex-direction: row; }
+            .dock-sep { width: 1px; height: auto; margin: 6px 4px; }
+            .dock-tip { display: none; }
+            .dock-pop { left: 50%; transform: translateX(-50%); bottom: 70px; top: auto !important; }
+            #canvas-container.field-mode .dock { left: 8px; top: 50%; bottom: auto; transform: translateY(-50%); flex-direction: column; }
+            #canvas-container.field-mode .dock-sep { width: auto; height: 1px; margin: 4px 6px; }
+            #canvas-container.field-mode .dock-pop { left: 64px; transform: none; bottom: auto; }
+            #interaction-tip { display: none; }
+        }
         .snap-flash { animation: snapFlash 0.45s ease-out; display: inline-block; }
     </style>
 </head>
@@ -151,7 +242,7 @@
 
     <!-- Header principale -->
     <header id="main-header" class="border-b border-line bg-[#F7F3EA]/95 backdrop-blur sticky top-0 z-50 px-4 sm:px-6 py-3 transition-all-300">
-        <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
             <div class="flex items-center gap-3 cursor-pointer group" onclick="location.reload()" title="Home">
                 <!-- Marchio: rosa dei venti stilizzata -->
                 <div class="h-10 w-10 shrink-0 rounded-full bg-ink flex items-center justify-center transition-transform group-hover:rotate-12">
@@ -171,7 +262,7 @@
             </div>
 
             <!-- Selettore modalità -->
-            <nav class="flex gap-1 bg-inset p-1 rounded-[11px] border border-line max-w-full overflow-x-auto" aria-label="Modalità">
+            <nav class="seg max-w-full" aria-label="Modalità">
                 <button onclick="switchTab('explore')" id="tab-btn-explore" class="tab is-active">
                     Anatomia Bussola
                 </button>
@@ -192,57 +283,67 @@
     <main class="flex-grow w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
         <!-- COLONNA DI SINISTRA: TAVOLO DA DISEGNO (Mappa + Bussola in SVG) -->
-        <div id="workspace-panel" class="lg:col-span-7 panel p-4 flex flex-col items-center justify-between relative transition-all-300 min-h-[60vh] lg:min-h-[80vh]">
-
-            <!-- Barra comandi del Workspace -->
-            <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
-                <div class="contents">
-                    <!-- Livello esercizio sul terreno (visibile solo nella scheda Sul Terreno) -->
-                    <div id="field-toolbar" class="hidden items-center gap-2 max-w-full min-w-0">
-                        <span class="label hidden xl:inline">Livello</span>
-                        <div class="seg" role="group" aria-label="Livello">
-                            <button id="btn-level-guidato" onclick="setFieldLevel('guidato')" class="seg-btn is-active">Guidato</button>
-                            <button id="btn-level-esperto" onclick="setFieldLevel('esperto')" class="seg-btn">Esperto</button>
-                        </div>
-                        <span id="field-level-note" class="text-[11.5px] text-muted ml-1 hidden xl:inline">gradi e suggerimenti visibili</span>
-                    </div>
-
-                    <!-- Scelta mappa -->
-                    <div id="map-toolbar" class="flex items-center gap-2 max-w-full min-w-0">
-                        <span class="label hidden xl:inline">Mappa</span>
-                        <div class="seg max-w-full overflow-x-auto" role="group" aria-label="Mappa">
-                            <button onclick="hideMap()" id="btn-hide-map" class="seg-btn is-active" title="Nascondi la mappa: solo bussola su fondo neutro">
-                                Solo bussola
-                            </button>
-                            <button onclick="loadMapFromUrl('maps/Monte%20Baldo%20e%20Lago%20di%20Garda.png', 'Monte Baldo', 'btn-map-baldo')" id="btn-map-baldo" class="seg-btn">
-                                Monte Baldo
-                            </button>
-                            <button onclick="loadMapFromUrl('maps/Monte%20Cusna%20e%20Appennino%20Reggiano.png', 'Monte Cusna', 'btn-map-cusna')" id="btn-map-cusna" class="seg-btn">
-                                Monte Cusna
-                            </button>
-                            <!-- Upload mappa personale -->
-                            <label id="btn-map-upload" class="seg-btn" title="Carica una tua mappa: PNG, JPG o WebP, quadrata 1000×1000 px">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M3 13h10" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                Carica <span class="hint">1000×1000</span>
-                                <input type="file" id="map-upload-input" accept="image/*" class="hidden" onchange="loadCustomMap(this)">
-                            </label>
-                        </div>
-                        <span id="map-upload-badge" class="hidden chip font-mono !text-[11px] !font-medium truncate max-w-[150px]"></span>
-                    </div>
-
-                    <!-- Ingrandimento area -->
-                    <button onclick="toggleWorkspaceMaximize()" id="btn-maximize" class="btn" title="Ingrandisci il tavolo da disegno">
-                        <span id="max-btn-icon" class="inline-flex"><svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                        <span id="max-btn-text">Ingrandisci Area</span>
-                    </button>
-                </div>
-            </div>
+        <div id="workspace-panel" class="lg:col-span-7 panel p-3 flex flex-col items-center justify-between relative transition-all-300">
 
             <!-- TAVOLO DA DISEGNO: MAPPA + BUSSOLA SVG -->
-            <div id="canvas-container" class="drafting-table relative w-full flex-grow flex items-center justify-center rounded-xl border border-line overflow-hidden select-none" style="height: 580px;">
+            <div id="canvas-container" class="drafting-table relative w-full flex-grow flex items-center justify-center rounded-[16px] overflow-hidden select-none" style="height: 680px;">
+
+                <!-- Scelta mappa (barra fluttuante in alto) -->
+                <div id="map-toolbar" class="float">
+                    <div class="seg" role="group" aria-label="Mappa">
+                        <button onclick="hideMap()" id="btn-hide-map" class="seg-btn is-active" title="Nascondi la mappa: solo bussola su fondo neutro">
+                            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>Solo bussola
+                        </button>
+                        <button onclick="loadMapFromUrl('maps/Monte%20Baldo%20e%20Lago%20di%20Garda.png', 'Monte Baldo', 'btn-map-baldo')" id="btn-map-baldo" class="seg-btn">
+                            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Monte Baldo
+                        </button>
+                        <button onclick="loadMapFromUrl('maps/Monte%20Cusna%20e%20Appennino%20Reggiano.png', 'Monte Cusna', 'btn-map-cusna')" id="btn-map-cusna" class="seg-btn">
+                            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Monte Cusna
+                        </button>
+                        <!-- Upload mappa personale -->
+                        <label id="btn-map-upload" class="seg-btn" title="Carica una tua mappa: PNG, JPG o WebP, quadrata 1000×1000 px">
+                            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Carica <span class="hint">1000×1000</span>
+                            <input type="file" id="map-upload-input" accept="image/*" class="hidden" onchange="loadCustomMap(this)">
+                        </label>
+                    </div>
+                    <span id="map-upload-badge" class="hidden chip absolute right-1 top-[calc(100%+8px)] font-mono !text-[11px] !font-medium truncate max-w-[180px]" style="box-shadow: var(--sh-1);"></span>
+                </div>
+
+                <!-- Comandi di visualizzazione (colonna di icone a sinistra) -->
+                <div id="view-dock" class="float dock" role="toolbar" aria-label="Visualizzazione">
+                    <button type="button" class="dock-btn" id="dock-btn-opacity" onclick="toggleDockPop('opacity')" aria-label="Trasparenza bussola" aria-expanded="false">
+                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="dock-tip">Trasparenza</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="dock-btn-scale" onclick="toggleDockPop('scale')" aria-label="Scala bussola" aria-expanded="false">
+                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg><span class="dock-tip">Scala bussola</span>
+                    </button>
+                    <div id="view-toggles" class="dock-group">
+                        <div class="dock-sep"></div>
+                        <label class="dock-btn" aria-label="Punti dei componenti">
+                            <input type="checkbox" id="toggle-hotspots" checked onchange="toggleHotspots(this.checked)" class="sr-only">
+                            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="dock-tip">Punti dei componenti</span>
+                        </label>
+                        <label class="dock-btn" aria-label="Coperchio a specchio">
+                            <input type="checkbox" id="toggle-mirror" checked onchange="toggleMirror(this.checked)" class="sr-only">
+                            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 10h16"/><path d="m8 6 3-1.5"/></svg><span class="dock-tip">Coperchio a specchio</span>
+                        </label>
+                    </div>
+                    <div class="dock-sep"></div>
+                    <button type="button" onclick="toggleWorkspaceMaximize()" id="btn-maximize" class="dock-btn" aria-label="Ingrandisci il tavolo da disegno">
+                        <span id="max-btn-icon" class="inline-flex"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></span><span id="max-btn-text" class="dock-tip">Ingrandisci area</span>
+                    </button>
+                </div>
+                <div id="dock-pop-opacity" class="float dock-pop hidden">
+                    <div class="dock-pop-h"><label for="slider-opacity">Trasparenza bussola</label><span id="lbl-opacity" class="font-mono">70%</span></div>
+                    <input type="range" id="slider-opacity" min="15" max="100" value="70" oninput="changeOpacity(this.value)" class="w-full">
+                </div>
+                <div id="dock-pop-scale" class="float dock-pop hidden">
+                    <div class="dock-pop-h"><label for="slider-scale">Scala bussola</label><span id="lbl-scale" class="font-mono">1.15x</span></div>
+                    <input type="range" id="slider-scale" min="0.6" max="2.0" step="0.05" value="1.15" oninput="changeCompassScale(this.value)" class="w-full">
+                </div>
 
                 <!-- Stato interazione (sovrapposto, non sposta il layout) -->
-                <span id="compass-status" class="chip absolute top-3 left-3 z-20 pointer-events-none shadow-sm" role="status" aria-live="polite">
+                <span id="compass-status" class="chip absolute left-3 z-20 pointer-events-none" role="status" aria-live="polite">
                     <span class="dot bg-forest"></span> Pronto
                 </span>
 
@@ -255,13 +356,13 @@
                 <!-- Orizzonte panoramico (solo esercizio sul terreno) -->
                 <div id="field-pano" class="hidden absolute inset-0 overflow-hidden" aria-label="Paesaggio in prima persona: trascina per girarti">
                     <svg id="field-pano-svg" class="block" width="100%" height="100%"></svg>
-                    <div id="field-drag-hint" class="absolute right-3 chip !bg-card/90 !text-muted !font-medium pointer-events-none hidden sm:inline-flex" style="top: 42px;">
+                    <div id="field-drag-hint" class="absolute right-3 chip !bg-card/90 !text-muted !font-medium pointer-events-none hidden sm:inline-flex" style="top: 44px; box-shadow: var(--sh-1);">
                         <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 5 2 8l3 3M11 5l3 3-3 3M2 8h12" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         Trascina l'orizzonte per girarti
                     </div>
                 </div>
                 <!-- Vista dall'alto con l'omino (solo livello Guidato) -->
-                <div id="field-minimap" class="hidden absolute z-10 right-2 top-[78px] sm:top-auto sm:bottom-3 sm:right-3 rounded-xl border border-line bg-card/95 shadow-sm px-2.5 pt-2 pb-2.5 pointer-events-none">
+                <div id="field-minimap" class="hidden absolute z-10 right-2 top-[78px] sm:top-auto sm:bottom-3 sm:right-3 px-2.5 pt-2 pb-2.5 pointer-events-none">
                     <div class="label mb-1 text-center">Vista dall'alto</div>
                     <svg id="field-minimap-svg" class="block w-[104px] h-[104px] sm:w-[150px] sm:h-[150px]" viewBox="-75 -75 150 150" aria-hidden="true"></svg>
                 </div>
@@ -601,47 +702,11 @@
                 </svg>
             </div>
 
-            <!-- PANNELLO CONTROLLI INTEGRATO SOTTO IL CANVAS -->
-            <div class="w-full mt-3 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3 well px-4 py-3">
-                <!-- Controllo 1: Trasparenza Bussola -->
-                <div class="flex flex-col justify-center">
-                    <div class="flex justify-between items-baseline text-[12px] font-medium text-muted">
-                        <label for="slider-opacity">Trasparenza bussola</label>
-                        <span id="lbl-opacity" class="font-mono text-[12px] text-ink">70%</span>
-                    </div>
-                    <input type="range" id="slider-opacity" min="15" max="100" value="70" oninput="changeOpacity(this.value)" class="w-full">
-                </div>
-
-                <!-- Controllo 2: Dimensione Bussola -->
-                <div class="flex flex-col justify-center">
-                    <div class="flex justify-between items-baseline text-[12px] font-medium text-muted">
-                        <label for="slider-scale">Scala bussola</label>
-                        <span id="lbl-scale" class="font-mono text-[12px] text-ink">1.15x</span>
-                    </div>
-                    <input type="range" id="slider-scale" min="0.6" max="2.0" step="0.05" value="1.15" oninput="changeCompassScale(this.value)" class="w-full">
-                </div>
-
-                <!-- Controllo 3: Opzioni Visualizzazione -->
-                <div id="view-toggles" class="flex flex-col justify-center gap-2 sm:border-l sm:border-line sm:pl-6">
-                    <!-- Toggle Hotspots -->
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="toggle-hotspots" checked onchange="toggleHotspots(this.checked)" class="sr-only peer">
-                        <span class="switch-track"></span>
-                        <span class="text-[12px] text-ink font-medium">Punti dei componenti</span>
-                    </label>
-                    <!-- Toggle Specchio -->
-                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
-                        <input type="checkbox" id="toggle-mirror" checked onchange="toggleMirror(this.checked)" class="sr-only peer">
-                        <span class="switch-track"></span>
-                        <span class="text-[12px] text-ink font-medium">Coperchio a specchio</span>
-                    </label>
-                </div>
-            </div>
-
         </div>
 
         <!-- COLONNA DI DESTRA: SCHEDA DIDATTICA E GUIDA INTERATTIVA -->
         <div id="sidebar-panel" class="lg:col-span-5 gap-5 flex flex-col transition-all-300">
+            <div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-label="Allarga o riduci il pannello"><span></span></div>
 
             <!-- SEZIONE ESERCIZIO SULLA CARTA (metodo Silva in 2 passi) -->
             <section id="section-map-align" class="panel p-5 hidden">
@@ -661,18 +726,16 @@
                             <strong class="text-accent font-semibold">B</strong> — la tua meta, di cui vuoi ricavare l'azimut.
                         </p>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button id="btn-place-a" onclick="startPlacingPoint('A')"
-                                class="btn flex-1 min-w-[9.5rem] justify-center !border-[#C4D4E6] !bg-[#EAF0F6] !text-sea hover:!bg-[#DFE8F2]">
-                                <span class="h-4 w-4 rounded-full bg-sea text-[#FFFDF8] text-[9px] font-bold inline-flex items-center justify-center">A</span>
-                                Posiziona punto A
+                            <button id="btn-place-a" onclick="startPlacingPoint('A')" class="btn btn-sea flex-1 min-w-[8rem] justify-center">
+                                <span class="h-5 w-5 rounded-full bg-sea text-[#FFFDF8] text-[10px] font-bold inline-flex items-center justify-center">A</span>
+                                Posiziona A
                             </button>
-                            <button id="btn-place-b" onclick="startPlacingPoint('B')"
-                                class="btn flex-1 min-w-[9.5rem] justify-center !border-[#EBC6B6] !bg-[#F8E9E2] !text-accent hover:!bg-[#F4DDD2]">
-                                <span class="h-4 w-4 rounded-full bg-accent text-[#FFFDF8] text-[9px] font-bold inline-flex items-center justify-center">B</span>
-                                Posiziona punto B
+                            <button id="btn-place-b" onclick="startPlacingPoint('B')" class="btn btn-accent flex-1 min-w-[8rem] justify-center">
+                                <span class="h-5 w-5 rounded-full bg-accent text-[#FFFDF8] text-[10px] font-bold inline-flex items-center justify-center">B</span>
+                                Posiziona B
                             </button>
-                            <button onclick="resetPoints()" class="btn btn-square text-muted" title="Cancella i punti" aria-label="Cancella i punti">
-                                <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <button onclick="resetPoints()" class="btn btn-square btn-ghost" title="Cancella i punti" aria-label="Cancella i punti">
+                                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             </button>
                         </div>
                     </div>
@@ -681,36 +744,36 @@
                     <div class="flex gap-3">
                         <div class="well flex-1 px-4 py-3">
                             <div class="label">Lettura bussola</div>
-                            <div class="mt-0.5"><span id="compass-reading" class="font-mono text-[34px] leading-none font-medium text-ink">0°</span></div>
+                            <div class="mt-0.5"><span id="compass-reading" class="font-mono text-[30px] leading-tight font-medium text-ink">0°</span></div>
                         </div>
-                        <div id="route-azimuth-panel" class="hidden flex-1 well px-4 py-3 !border-[#C4D4E6] !bg-[#EEF3F8]">
+                        <div id="route-azimuth-panel" class="hidden flex-1 well px-4 py-3 !bg-[#EAF0F6]">
                             <div class="label !text-sea">Obiettivo A→B</div>
-                            <div class="mt-0.5"><span id="route-azimuth" class="font-mono text-[34px] leading-none font-medium text-sea">—</span></div>
+                            <div class="mt-0.5"><span id="route-azimuth" class="font-mono text-[30px] leading-tight font-medium text-sea">—</span></div>
                         </div>
                     </div>
 
                     <!-- Passi -->
-                    <ol class="space-y-2">
-                        <li class="flex items-center gap-3 p-3 rounded-xl border border-line bg-card">
-                            <span class="font-mono text-[11px] font-semibold h-6 w-6 shrink-0 rounded-full border border-line inline-flex items-center justify-center text-muted">1</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-[13px] font-semibold text-ink">Allinea il bordo</div>
-                                <p class="text-[12px] text-muted leading-snug">Ruota il corpo finché il bordo della base segue il segmento A→B.</p>
+                    <ol class="steps">
+                        <li class="step-item">
+                            <span class="step-dot"><span class="step-n">1</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            <div class="min-w-0">
+                                <div class="step-title">Allinea il bordo</div>
+                                <p class="step-text">Ruota il corpo finché il bordo della base segue il segmento A→B.</p>
+                                <span id="ex-step1-badge" class="badge badge-idle">Imposta A e B</span>
                             </div>
-                            <span id="ex-step1-badge" class="badge badge-idle">Imposta A e B</span>
                         </li>
-                        <li class="flex items-center gap-3 p-3 rounded-xl border border-line bg-card">
-                            <span class="font-mono text-[11px] font-semibold h-6 w-6 shrink-0 rounded-full border border-line inline-flex items-center justify-center text-muted">2</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-[13px] font-semibold text-ink">Orienta la ghiera</div>
-                                <p class="text-[12px] text-muted leading-snug">Ruota la ghiera finché la lettura bussola coincide con l'obiettivo A→B.</p>
+                        <li class="step-item">
+                            <span class="step-dot"><span class="step-n">2</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            <div class="min-w-0">
+                                <div class="step-title">Orienta la ghiera</div>
+                                <p class="step-text">Ruota la ghiera finché la lettura bussola coincide con l'obiettivo A→B.</p>
+                                <span id="ex-step2-badge" class="badge badge-idle">Imposta A e B</span>
                             </div>
-                            <span id="ex-step2-badge" class="badge badge-idle">Imposta A e B</span>
                         </li>
                     </ol>
 
                     <!-- Esercizio completato -->
-                    <div id="ex-success-panel" class="p-4 rounded-xl border border-[#BFD8C8] bg-[#E4EFE7] hidden">
+                    <div id="ex-success-panel" class="p-4 rounded-2xl bg-[#E4EFE7] hidden">
                         <div class="flex items-center gap-2 mb-1">
                             <svg class="h-4 w-4 text-forest" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span class="font-serif text-[16px] font-semibold text-forest">Esercizio completato</span>
@@ -720,9 +783,9 @@
                             La ghiera è allineata ai meridiani della carta.
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <button onclick="startFieldFromMap()" class="btn !bg-ink !text-[#FAF7F0] !border-ink hover:!bg-[#2C3A3F]">
+                            <button onclick="startFieldFromMap()" class="btn btn-primary">
                                 Porta sul terreno
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                             </button>
                             <span class="text-[11.5px] text-[#2F4A3D]">continua con la ghiera già impostata</span>
                         </div>
@@ -752,52 +815,64 @@
                                 <button id="btn-src-carta" onclick="setFieldSource('carta')" class="seg-btn">Dalla carta</button>
                                 <button id="btn-src-casuale" onclick="setFieldSource('casuale')" class="seg-btn is-active">Casuale</button>
                             </div>
-                            <button onclick="newFieldRound()" class="btn" title="Nuovo azimut e nuova direzione di partenza">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5V5h-2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <button onclick="newFieldRound()" class="btn btn-ghost" title="Nuovo azimut e nuova direzione di partenza">
+                                <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                                 Nuovo
                             </button>
                         </div>
                         <p id="field-src-note" class="text-[11.5px] text-muted mt-2">Azimut casuale: impostalo tu sulla ghiera.</p>
+
+                        <!-- Livello -->
+                        <div id="field-toolbar" class="mt-4">
+                            <div class="label mb-2">Livello</div>
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div class="seg" role="group" aria-label="Livello">
+                                    <button id="btn-level-guidato" onclick="setFieldLevel('guidato')" class="seg-btn is-active">Guidato</button>
+                                    <button id="btn-level-esperto" onclick="setFieldLevel('esperto')" class="seg-btn">Esperto</button>
+                                </div>
+                                <span id="field-level-note" class="text-[11.5px] text-muted">gradi e suggerimenti visibili</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Letture -->
                     <div class="flex gap-3">
                         <div class="well flex-1 px-4 py-3">
                             <div class="label">Rotta da seguire</div>
-                            <div class="mt-0.5"><span id="field-azimuth" class="font-mono text-[34px] leading-none font-medium text-ink">—</span></div>
+                            <div class="mt-0.5"><span id="field-azimuth" class="font-mono text-[30px] leading-tight font-medium text-ink">—</span></div>
                         </div>
-                        <div id="field-heading-panel" class="flex-1 well px-4 py-3 !border-[#C4D4E6] !bg-[#EEF3F8]">
+                        <div id="field-heading-panel" class="flex-1 well px-4 py-3 !bg-[#EAF0F6]">
                             <div id="field-heading-label" class="label !text-sea">Direzione attuale</div>
-                            <div class="mt-0.5"><span id="field-heading" class="font-mono text-[34px] leading-none font-medium text-sea">—</span></div>
+                            <div class="mt-0.5"><span id="field-heading" class="font-mono text-[30px] leading-tight font-medium text-sea">—</span></div>
                             <div id="field-heading-note" class="hidden text-[10.5px] text-muted mt-1">nascosta nel livello Esperto</div>
                         </div>
                     </div>
 
                     <!-- Passi -->
-                    <ol class="space-y-2">
-                        <li class="flex items-center gap-3 p-3 rounded-xl border border-line bg-card">
-                            <span class="font-mono text-[11px] font-semibold h-6 w-6 shrink-0 rounded-full border border-line inline-flex items-center justify-center text-muted">1</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-[13px] font-semibold text-ink">Imposta la ghiera</div>
-                                <p class="text-[12px] text-muted leading-snug">La lettura sotto la linea di fede deve essere la rotta da seguire.</p>
+                    <ol class="steps">
+                        <li class="step-item">
+                            <span class="step-dot"><span class="step-n">1</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            <div class="min-w-0">
+                                <div class="step-title">Imposta la ghiera</div>
+                                <p class="step-text">La lettura sotto la linea di fede deve essere la rotta da seguire.</p>
+                                <span id="field-step1-badge" class="badge badge-idle">—</span>
                             </div>
-                            <span id="field-step1-badge" class="badge badge-idle">—</span>
                         </li>
-                        <li class="flex items-center gap-3 p-3 rounded-xl border border-line bg-card">
-                            <span class="font-mono text-[11px] font-semibold h-6 w-6 shrink-0 rounded-full border border-line inline-flex items-center justify-center text-muted">2</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-[13px] font-semibold text-ink">Ruotati</div>
-                                <p class="text-[12px] text-muted leading-snug">Girati su te stesso finché l'ago rosso è dentro la freccia d'orientamento.</p>
+                        <li class="step-item">
+                            <span class="step-dot"><span class="step-n">2</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            <div class="min-w-0">
+                                <div class="step-title">Ruotati</div>
+                                <p class="step-text">Girati su te stesso finché l'ago rosso è dentro la freccia d'orientamento.</p>
+                                <span id="field-step2-badge" class="badge badge-idle">—</span>
                             </div>
-                            <span id="field-step2-badge" class="badge badge-idle">—</span>
                         </li>
-                        <li class="flex items-center gap-3 p-3 rounded-xl border border-line bg-card">
-                            <span class="font-mono text-[11px] font-semibold h-6 w-6 shrink-0 rounded-full border border-line inline-flex items-center justify-center text-muted">3</span>
-                            <div class="flex-1 min-w-0">
-                                <div class="text-[13px] font-semibold text-ink">Traguarda</div>
-                                <p class="text-[12px] text-muted leading-snug">Scegli un riferimento lontano sulla linea di marcia e cammina verso di esso.</p>
+                        <li class="step-item">
+                            <span class="step-dot"><span class="step-n">3</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+                            <div class="min-w-0">
+                                <div class="step-title">Traguarda</div>
+                                <p class="step-text">Scegli un riferimento lontano sulla linea di marcia e cammina verso di esso.</p>
+                                <span id="field-step3-badge" class="badge badge-idle">dopo il passo 2</span>
                             </div>
-                            <span id="field-step3-badge" class="badge badge-idle">dopo il passo 2</span>
                         </li>
                     </ol>
 
@@ -808,12 +883,12 @@
                             <span class="text-[11px] text-faint">o trascina l'orizzonte · tasti ← →</span>
                         </div>
                         <div class="grid grid-cols-4 gap-2">
-                            <button onclick="turnField(-5)" class="btn justify-center font-mono" aria-label="Gira a sinistra di 5 gradi">‹‹ 5°</button>
-                            <button onclick="turnField(-1)" class="btn justify-center font-mono" aria-label="Gira a sinistra di 1 grado">‹ 1°</button>
-                            <button onclick="turnField(1)" class="btn justify-center font-mono" aria-label="Gira a destra di 1 grado">1° ›</button>
-                            <button onclick="turnField(5)" class="btn justify-center font-mono" aria-label="Gira a destra di 5 gradi">5° ››</button>
+                            <button onclick="turnField(-5)" class="btn justify-center !px-2" aria-label="Gira a sinistra di 5 gradi"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg><span class="font-mono">5°</span></button>
+                            <button onclick="turnField(-1)" class="btn justify-center !px-2" aria-label="Gira a sinistra di 1 grado"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span class="font-mono">1°</span></button>
+                            <button onclick="turnField(1)" class="btn justify-center !px-2" aria-label="Gira a destra di 1 grado"><span class="font-mono">1°</span><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+                            <button onclick="turnField(5)" class="btn justify-center !px-2" aria-label="Gira a destra di 5 gradi"><span class="font-mono">5°</span><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg></button>
                         </div>
-                        <label class="mt-3 inline-flex items-center gap-2.5 cursor-pointer">
+                        <label class="mt-4 inline-flex items-center gap-2.5 cursor-pointer">
                             <input type="checkbox" id="toggle-sensor" onchange="toggleFieldSensor(this.checked)" class="sr-only peer">
                             <span class="switch-track"></span>
                             <span class="text-[12px] text-ink font-medium">Usa il sensore del telefono</span>
@@ -822,7 +897,7 @@
                     </div>
 
                     <!-- Esercizio completato -->
-                    <div id="field-success-panel" class="p-4 rounded-xl border border-[#BFD8C8] bg-[#E4EFE7] hidden">
+                    <div id="field-success-panel" class="p-4 rounded-2xl bg-[#E4EFE7] hidden">
                         <div class="flex items-center gap-2 mb-1">
                             <svg class="h-4 w-4 text-forest" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             <span class="font-serif text-[16px] font-semibold text-forest">Sei in rotta</span>
@@ -844,7 +919,7 @@
                 </header>
 
                 <!-- Scheda del componente selezionato -->
-                <div id="detail-panel" class="mb-4 p-4 rounded-xl border border-[#EBC6B6] bg-[#FBEEE7] transition-all hidden">
+                <div id="detail-panel" class="mb-4 p-4 rounded-2xl bg-[#FBEEE7] transition-all hidden">
                     <div class="flex justify-between items-start gap-4">
                         <div class="flex-grow">
                             <div class="flex items-center gap-2">
@@ -885,7 +960,7 @@
                         <p class="text-[13px]">
                             La declinazione attuale è di circa <strong class="font-semibold text-ink">3° Est</strong>. Per correggere un azimut preso dalla carta prima di camminare sul terreno:
                         </p>
-                        <p class="mt-2.5 text-center font-mono text-[13px] text-ink bg-card border border-line rounded-lg py-2">
+                        <p class="mt-2.5 text-center font-mono text-[13px] text-ink bg-card rounded-xl py-2.5">
                             azimut magnetico = azimut carta − 3°
                         </p>
                     </div>
@@ -898,7 +973,7 @@
                         </div>
                         <div>
                             <div class="label mb-1.5">Da impostare sulla ghiera</div>
-                            <div id="calc-result" class="w-full rounded-lg px-2.5 py-[7px] font-mono text-[14px] font-semibold text-center text-[#FFFDF8] bg-ink border border-ink">
+                            <div id="calc-result" class="w-full rounded-xl px-2.5 py-[9px] font-mono text-[14px] font-semibold text-center text-[#FFFDF8] bg-ink">
                                 57°
                             </div>
                         </div>
@@ -914,33 +989,42 @@
                 </header>
                 <div class="space-y-4">
                     <div id="row-body-rot">
-                        <div class="flex justify-between items-baseline mb-1">
-                            <label for="slider-body-rot" class="text-[12.5px] font-medium text-muted">Rotazione corpo <span class="text-faint">(base)</span></label>
-                            <span id="lbl-body-rot" class="font-mono text-[15px] font-medium text-ink">0°</span>
+                        <div class="flex justify-between items-center gap-3">
+                            <label for="slider-body-rot" class="text-[13px] font-medium text-muted">Rotazione corpo <span class="text-faint">(base)</span></label>
+                            <div class="stepper">
+                                <button type="button" data-step="body" data-delta="-1" aria-label="Corpo −1°"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                                <span id="lbl-body-rot" class="stepper-val" data-edit="body" role="button" tabindex="0" title="Tocca per scrivere il valore">0°</span>
+                                <button type="button" data-step="body" data-delta="1" aria-label="Corpo +1°"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <button onclick="adjustBodyRot(-1)" class="btn btn-square" aria-label="Corpo −1°">−</button>
-                            <input type="range" id="slider-body-rot" min="0" max="359" value="0" class="flex-1">
-                            <button onclick="adjustBodyRot(1)" class="btn btn-square" aria-label="Corpo +1°">+</button>
-                        </div>
+                        <input type="range" id="slider-body-rot" min="0" max="359" value="0" class="w-full mt-1.5">
                     </div>
                     <div>
-                        <div class="flex justify-between items-baseline mb-1">
-                            <label for="slider-bezel-rot" class="text-[12.5px] font-medium text-muted">Rotazione ghiera</label>
-                            <span id="lbl-bezel-rot" class="font-mono text-[15px] font-medium text-ink">0°</span>
+                        <div class="flex justify-between items-center gap-3">
+                            <label for="slider-bezel-rot" class="text-[13px] font-medium text-muted">Rotazione ghiera</label>
+                            <div class="stepper">
+                                <button type="button" data-step="bezel" data-delta="-1" aria-label="Ghiera −1°"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                                <span id="lbl-bezel-rot" class="stepper-val" data-edit="bezel" role="button" tabindex="0" title="Tocca per scrivere il valore">0°</span>
+                                <button type="button" data-step="bezel" data-delta="1" aria-label="Ghiera +1°"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2.5">
-                            <button onclick="adjustBezelRot(-1)" class="btn btn-square" aria-label="Ghiera −1°">−</button>
-                            <input type="range" id="slider-bezel-rot" min="0" max="359" value="0" class="flex-1">
-                            <button onclick="adjustBezelRot(1)" class="btn btn-square" aria-label="Ghiera +1°">+</button>
-                        </div>
+                        <input type="range" id="slider-bezel-rot" min="0" max="359" value="0" class="w-full mt-1.5">
                     </div>
                 </div>
             </section>
+            <p class="sheet-footer">© 2026 Luigi Parisi</p>
 
         </div>
 
     </main>
+
+    <!-- Schede in basso (solo telefono) -->
+    <nav class="tabbar" aria-label="Modalità">
+        <button data-tab="explore" onclick="switchTab('explore')" class="is-active"><span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg></span>Anatomia</button>
+        <button data-tab="map-align" onclick="switchTab('map-align')"><span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 6 9.9 4 3 6.5v13.5l6.9-2.5 4.2 2 6.9-2.5V3.5z"/><path d="M9.9 4v13.5M14.1 6v13.5"/></svg></span>Carta</button>
+        <button data-tab="field" onclick="switchTab('field')"><span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>Terreno</button>
+        <button data-tab="calc" onclick="switchTab('calc')"><span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 20 16 5"/><path d="M9 20a7 7 0 0 0-1.8-4.6"/></svg></span>Declinazione</button>
+    </nav>
 
     <!-- Footer -->
     <footer class="border-t border-line py-5 text-center text-[12px] text-muted">
@@ -1037,6 +1121,7 @@
             document.getElementById('map-drawn-content').style.display = 'none';
 
             setupFieldControls();
+            setupInterface();
             requestAnimationFrame(animateFrame);
         }
 
@@ -1130,6 +1215,8 @@
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (btn) btn.classList.toggle('is-active', t === tabId);
             });
+            document.querySelectorAll('.tabbar [data-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tabId));
+            closeDockPops();
 
             if (tabId === 'explore') {
                 document.getElementById('section-explore').classList.remove('hidden');
@@ -1203,7 +1290,6 @@
             layoutFieldCompass();
             document.getElementById('map-toolbar').classList.add('hidden');
             document.getElementById('field-toolbar').classList.remove('hidden');
-            document.getElementById('field-toolbar').classList.add('flex');
             document.getElementById('view-toggles').classList.add('hidden');
             document.getElementById('row-body-rot').classList.add('hidden');
 
@@ -1233,7 +1319,6 @@
             cartographySvg.removeAttribute('style');
             document.getElementById('map-toolbar').classList.remove('hidden');
             document.getElementById('field-toolbar').classList.add('hidden');
-            document.getElementById('field-toolbar').classList.remove('flex');
             document.getElementById('view-toggles').classList.remove('hidden');
             document.getElementById('row-body-rot').classList.remove('hidden');
             document.getElementById('map-group').style.display = '';
@@ -1610,12 +1695,164 @@
             return { cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, rx: r.width / 2, ry: r.height / 2 };
         }
 
+
+        // =====================================================================
+        // INTERFACCIA: selettori che scorrono, icone sul tavolo, stepper, pannello su telefono
+        // =====================================================================
+        function initSlideSelectors() {
+            document.querySelectorAll('.seg').forEach(seg => {
+                if (seg.querySelector(':scope > .seg-ind')) return;
+                const ind = document.createElement('span');
+                ind.className = 'seg-ind';
+                seg.prepend(ind);
+                seg.classList.add('has-ind');
+                const place = () => {
+                    const a = seg.querySelector(':scope > .is-active');
+                    if (!a || !a.offsetWidth) { ind.style.opacity = 0; return; }
+                    ind.style.opacity = 1;
+                    ind.style.width = a.offsetWidth + 'px';
+                    ind.style.height = a.offsetHeight + 'px';
+                    ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+                    if (!ind.classList.contains('is-ready')) requestAnimationFrame(() => ind.classList.add('is-ready'));
+                };
+                new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+                if (window.ResizeObserver) new ResizeObserver(place).observe(seg);
+                place();
+            });
+        }
+
+        function closeDockPops() {
+            ['opacity', 'scale'].forEach(k => {
+                const pop = document.getElementById(`dock-pop-${k}`);
+                const btn = document.getElementById(`dock-btn-${k}`);
+                if (pop) pop.classList.add('hidden');
+                if (btn) { btn.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); }
+            });
+        }
+
+        function toggleDockPop(kind) {
+            const pop = document.getElementById(`dock-pop-${kind}`);
+            const btn = document.getElementById(`dock-btn-${kind}`);
+            const open = pop.classList.contains('hidden');
+            closeDockPops();
+            if (!open) return;
+            pop.classList.remove('hidden');
+            btn.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            const cc = document.getElementById('canvas-container').getBoundingClientRect();
+            const r = btn.getBoundingClientRect();
+            pop.style.top = `${Math.max(8, r.top - cc.top - 6)}px`;
+        }
+
+        function setupStepper() {
+            const apply = (kind, delta) => kind === 'body' ? adjustBodyRot(delta) : adjustBezelRot(delta);
+            // Tieni premuto: il valore scorre, sempre più veloce
+            document.querySelectorAll('[data-step]').forEach(btn => {
+                let timer = null;
+                const stop = () => { clearTimeout(timer); timer = null; };
+                btn.addEventListener('pointerdown', e => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    const kind = btn.dataset.step, delta = +btn.dataset.delta;
+                    apply(kind, delta);
+                    let wait = 380;
+                    const tick = () => { apply(kind, delta); wait = Math.max(35, wait * 0.8); timer = setTimeout(tick, wait); };
+                    timer = setTimeout(tick, wait);
+                });
+                ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+                btn.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(btn.dataset.step, +btn.dataset.delta); }
+                });
+            });
+            // Tocca il numero per scriverlo
+            document.querySelectorAll('[data-edit]').forEach(lbl => {
+                const edit = () => {
+                    const kind = lbl.dataset.edit;
+                    const input = document.createElement('input');
+                    input.type = 'number'; input.min = 0; input.max = 359; input.inputMode = 'numeric';
+                    input.className = 'stepper-input';
+                    input.value = kind === 'body' ? bodyRotation : bezelRotation;
+                    input.setAttribute('aria-label', lbl.title);
+                    lbl.replaceWith(input);
+                    input.focus(); input.select();
+                    let done = false;
+                    const finish = save => {
+                        if (done) return; done = true;
+                        const v = parseInt(input.value, 10);
+                        input.replaceWith(lbl);
+                        if (save && !isNaN(v)) {
+                            const val = ((v % 360) + 360) % 360;
+                            if (kind === 'body') bodyRotation = val; else bezelRotation = val;
+                            if (kind === 'body') lastBodyRot = bodyRotation;
+                        }
+                        applyRotations();
+                    };
+                    input.addEventListener('keydown', e => {
+                        if (e.key === 'Enter') finish(true);
+                        else if (e.key === 'Escape') finish(false);
+                    });
+                    input.addEventListener('blur', () => finish(true));
+                };
+                lbl.addEventListener('click', edit);
+                lbl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); edit(); } });
+            });
+        }
+
+        // Telefono: la colonna destra è un pannello che si tira su e giù dalla maniglia
+        function setupSheet() {
+            const sheet = document.getElementById('sidebar-panel');
+            const handle = document.getElementById('sheet-handle');
+            const mq = window.matchMedia('(max-width: 639px)');
+            const vh = () => window.innerHeight / 100;
+            const PEEK = 34, FULL = 82;
+            let expanded = false, drag = null;
+            const set = h => sheet.style.setProperty('--sheet-h', `${h}dvh`);
+            const snap = open => { expanded = open; set(open ? FULL : PEEK); if (!open) sheet.scrollTop = 0; };
+            handle.addEventListener('pointerdown', e => {
+                if (!mq.matches) return;
+                drag = { y: e.clientY, h: sheet.getBoundingClientRect().height, moved: false };
+                sheet.classList.add('is-dragging');
+                handle.setPointerCapture(e.pointerId);
+            });
+            handle.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const dy = drag.y - e.clientY;
+                if (Math.abs(dy) > 4) drag.moved = true;
+                const h = Math.min(FULL, Math.max(18, (drag.h + dy) / vh()));
+                set(h);
+            });
+            const end = () => {
+                if (!drag) return;
+                sheet.classList.remove('is-dragging');
+                if (!drag.moved) snap(!expanded);
+                else snap(sheet.getBoundingClientRect().height / vh() > (PEEK + FULL) / 2);
+                drag = null;
+            };
+            handle.addEventListener('pointerup', end);
+            handle.addEventListener('pointercancel', end);
+            handle.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); snap(!expanded); } });
+            // cambiando scheda il pannello torna basso
+            document.querySelectorAll('.tabbar [data-tab]').forEach(b => b.addEventListener('click', () => snap(false)));
+            snap(false);
+        }
+
+        function setupInterface() {
+            initSlideSelectors();
+            setupStepper();
+            setupSheet();
+            document.addEventListener('pointerdown', e => {
+                if (!e.target.closest('.dock-pop, .dock')) closeDockPops();
+            });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDockPops(); });
+        }
+
         function setupFieldControls() {
             buildFieldHands();
             const cc = document.getElementById('canvas-container');
             let bezelDrag = null;
             cc.addEventListener('pointerdown', e => {
                 if (!fieldMode) return;
+                if (e.target.closest('.float')) return;   // comandi fluttuanti (icone, cursori)
                 const el = bezelEllipse();
                 const nx = (e.clientX - el.cx) / el.rx, ny = (e.clientY - el.cy) / el.ry;
                 if (nx * nx + ny * ny <= 1.05) {
@@ -1700,8 +1937,8 @@
         }
 
         // Icone del bottone di ingrandimento
-        const ICON_EXPAND   = '<svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        const ICON_COLLAPSE = '<svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const ICON_EXPAND   = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+        const ICON_COLLAPSE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
         // MASSIMIZZAZIONE AREA DI LAVORO (Fullscreen dell'area cartografica)
         function toggleWorkspaceMaximize() {
@@ -1715,25 +1952,27 @@
             const maxBtnIcon = document.getElementById('max-btn-icon');
 
             if (isWorkspaceMaximized) {
-                workspace.className = "lg:col-span-9 panel p-4 flex flex-col items-center justify-between relative transition-all-300 min-h-[85vh]";
+                workspace.className = "lg:col-span-9 panel p-3 flex flex-col items-center justify-between relative transition-all-300";
                 sidebar.className   = "lg:col-span-3 gap-5 flex flex-col transition-all-300";
                 header.classList.add('hidden');
-                container.style.height = "750px";
-                maxBtnText.textContent = "Ripristina Layout";
+                container.style.height = "calc(100vh - 64px)";
+                maxBtnText.textContent = "Ripristina layout";
                 maxBtnIcon.innerHTML = ICON_COLLAPSE;
                 // Nascondi sezioni verbose, mantieni esercizio e slider
                 document.getElementById('section-explore').classList.add('hidden');
                 document.getElementById('section-calc').classList.add('hidden');
             } else {
-                workspace.className = "lg:col-span-7 panel p-4 flex flex-col items-center justify-between relative transition-all-300 min-h-[60vh] lg:min-h-[80vh]";
+                workspace.className = "lg:col-span-7 panel p-3 flex flex-col items-center justify-between relative transition-all-300";
                 sidebar.className   = "lg:col-span-5 gap-5 flex flex-col transition-all-300";
                 header.classList.remove('hidden');
-                container.style.height = "580px";
-                maxBtnText.textContent = "Ingrandisci Area";
+                container.style.height = "680px";
+                maxBtnText.textContent = "Ingrandisci area";
                 maxBtnIcon.innerHTML = ICON_EXPAND;
                 // Ripristina visibilità sezioni in base al tab corrente
                 switchTab(currentTab);
             }
+            document.getElementById('btn-maximize').setAttribute('aria-label', maxBtnText.textContent);
+            closeDockPops();
             if (fieldMode) requestAnimationFrame(() => { layoutFieldCompass(); renderFieldPanorama(); });
         }
 
