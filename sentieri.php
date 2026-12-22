@@ -1,14 +1,15 @@
 <?php
 /*
- * Bussola & Cartografia - intermediario per i sentieri di "Crea zona".
+ * Bussola & Cartografia - intermediario per i sentieri e i luoghi (cime, rifugi, paesi, laghi).
  *
- * L'app chiede i sentieri di una zona a questo file invece che direttamente a Overpass
+ * L'app chiede i dati di una zona a questo file invece che direttamente a Overpass
  * (il servizio dati di OpenStreetMap). Il server:
  *   - si presenta a Overpass con il nome dell'app e l'indirizzo del sito, come chiedono i gestori;
  *   - prova più server, con le attese giuste se uno è occupato;
  *   - tiene una copia di ogni zona per 30 giorni nella cartella cache-sentieri/.
  *
- * Uso:   sentieri.php?bbox=SUD,OVEST,NORD,EST
+ * Uso:   sentieri.php?bbox=SUD,OVEST,NORD,EST              (sentieri)
+ *        sentieri.php?bbox=SUD,OVEST,NORD,EST&tipo=luoghi  (cime, selle, rifugi, paesi, laghi)
  * Prova: sentieri.php?diagnosi=1
  *
  * Dati © OpenStreetMap contributors (ODbL).
@@ -92,6 +93,30 @@ function query_for($s, $w, $n, $e) {
         . '.w out tags geom;rel(bw.w)["route"="hiking"];out body;';
 }
 
+function places_query_for($s, $w, $n, $e) {
+    $bb = sprintf('%.5f,%.5f,%.5f,%.5f', $s, $w, $n, $e);
+    return '[out:json][timeout:55];('
+        . 'node["natural"~"^(peak|volcano|saddle)$"]["name"](' . $bb . ');'
+        . 'nwr["tourism"~"^(alpine_hut|wilderness_hut)$"]["name"](' . $bb . ');'
+        . 'node["place"~"^(city|town|village|hamlet)$"]["name"](' . $bb . ');'
+        . 'nwr["natural"="water"]["name"](' . $bb . ');'
+        . ');out center tags;';
+}
+
+// Luoghi: solo nome, tipo, quota e posizione
+function slim_places($json) {
+    $out = [];
+    $keep = ['name' => 1, 'ele' => 1, 'natural' => 1, 'tourism' => 1, 'place' => 1, 'water' => 1];
+    foreach ($json['elements'] as $el) {
+        $lat = $el['lat'] ?? ($el['center']['lat'] ?? null);
+        $lon = $el['lon'] ?? ($el['center']['lon'] ?? null);
+        if ($lat === null || $lon === null || empty($el['tags']['name'])) continue;
+        $out[] = ['type' => 'node', 'id' => $el['id'], 'lat' => round($lat, 6), 'lon' => round($lon, 6),
+                  'tags' => array_intersect_key($el['tags'], $keep)];
+    }
+    return ['elements' => $out, 'source' => 'sentieri.php'];
+}
+
 // Tiene solo quello che serve all'app: tipo di strada, geometria, relazioni dei sentieri con numero
 function slim($json) {
     $out = [];
@@ -122,7 +147,7 @@ function cooling($dir, $url) {
 function cool($dir, $url) { @touch($dir . '/pausa-' . md5($url)); }
 
 // Chiede la zona ai server, uno dopo l'altro. Restituisce [dati, problemi]
-function fetch_trails($servers, $dir, $query) {
+function fetch_trails($servers, $dir, $query, $slim = 'slim') {
     $problems = [];
     foreach ($servers as $url) {
         $host = parse_url($url, PHP_URL_HOST);
@@ -139,7 +164,7 @@ function fetch_trails($servers, $dir, $query) {
                     $problems[] = "$host: " . mb_substr(preg_replace('/\s+/', ' ', $json['remark']), 0, 80);
                     break;
                 }
-                return [slim($json), $problems];
+                return [$slim($json), $problems];
             }
             if ($code === 0) { $problems[] = "$host: $err"; break; }
             if (in_array($code, [502, 503, 504], true) && $attempt === 0) { sleep(5); continue; }   // occupato: riprova una volta
@@ -193,9 +218,10 @@ if (count($parts) !== 4 || array_filter($parts, fn($v) => !is_numeric(trim($v)))
 if ($s >= $n || $w >= $e || $s < -85 || $n > 85 || $w < -180 || $e > 180) reply(400, ['error' => 'bbox non valido']);
 if ($n - $s > MAX_SPAN || $e - $w > MAX_SPAN) reply(400, ['error' => 'zona troppo grande']);
 
-$query = query_for($s, $w, $n, $e);
+$places = ($_GET['tipo'] ?? '') === 'luoghi';
+$query = $places ? places_query_for($s, $w, $n, $e) : query_for($s, $w, $n, $e);
 $cacheOk = ensure_cache($CACHE_DIR);
-$file = $CACHE_DIR . '/z-' . md5(sprintf('%.5f,%.5f,%.5f,%.5f', $s, $w, $n, $e)) . '.json';
+$file = $CACHE_DIR . ($places ? '/l-' : '/z-') . md5(sprintf('%.5f,%.5f,%.5f,%.5f', $s, $w, $n, $e)) . '.json';
 
 if ($cacheOk && is_file($file) && (time() - filemtime($file)) < CACHE_DAYS * 86400) {
     header('X-Bussola-Cache: hit');
@@ -211,12 +237,12 @@ if ($cacheOk && is_file($file) && (time() - filemtime($file)) < CACHE_DAYS * 864
 }
 
 // pulizia: via le copie più vecchie di 30 giorni
-if ($cacheOk) foreach (glob($CACHE_DIR . '/z-*.json') ?: [] as $old) if (time() - filemtime($old) > CACHE_DAYS * 86400) @unlink($old);
+if ($cacheOk) foreach (array_merge(glob($CACHE_DIR . '/z-*.json') ?: [], glob($CACHE_DIR . '/l-*.json') ?: []) as $old) if (time() - filemtime($old) > CACHE_DAYS * 86400) @unlink($old);
 
-[$data, $problems] = fetch_trails($SERVERS, $CACHE_DIR, $query);
+[$data, $problems] = fetch_trails($SERVERS, $CACHE_DIR, $query, $places ? 'slim_places' : 'slim');
 if (!$data) {
     if ($lock) flock($lock, LOCK_UN);
-    reply(502, ['error' => implode(' · ', $problems) ?: 'sentieri non disponibili']);
+    reply(502, ['error' => implode(' · ', $problems) ?: ($places ? 'luoghi non disponibili' : 'sentieri non disponibili')]);
 }
 $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 if ($cacheOk) @file_put_contents($file, $json, LOCK_EX);
