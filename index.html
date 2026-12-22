@@ -2962,7 +2962,8 @@
         // ---------------------------------------------------------------
         const ZONE_TILE = 256, ZONE_Z = 14, ZONE_SIZE = 1500;      // 1500 px al livello 14: circa 10 km
         const ZONE_CREDITS = { credits: '© OpenStreetMap · SRTM · stile © OpenTopoMap (CC BY-SA)', creditsShort: '© OpenStreetMap · OpenTopoMap' };
-        const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+        const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+        const TRAILS_PROXY = 'sentieri.php';   // intermediario sul sito (vedi sentieri.php): se manca, l'app chiede direttamente ai server
         const TRAIL_CLASS = { path: 'p', footway: 'p', steps: 'p', bridleway: 'p', track: 't' };
         let zoneMap = null, zoneAbort = null, lastSearchAt = 0, zoneNameAuto = '';
 
@@ -3055,42 +3056,78 @@
         }
 
         // ---------------------------------------------------------------- sentieri: OpenStreetMap (Overpass)
+        // Una richiesta con tempo massimo, che si interrompe anche con "Annulla"
+        async function fetchTimed(url, opts, signal, ms) {
+            const ctrl = new AbortController();
+            let timedOut = false;
+            const stop = () => ctrl.abort();
+            if (signal) signal.addEventListener('abort', stop, { once: true });
+            const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
+            try {
+                return await fetch(url, { ...opts, signal: ctrl.signal });
+            } catch (err) {
+                if (signal && signal.aborted) throw err;
+                throw new Error(timedOut ? 'nessuna risposta in tempo' : 'collegamento non riuscito');
+            } finally {
+                clearTimeout(timer);
+                if (signal) signal.removeEventListener('abort', stop);
+            }
+        }
+
+        // Testo della risposta -> dati Overpass, oppure un errore che dice cosa è arrivato
+        function parseOverpass(text) {
+            let json;
+            try { json = JSON.parse(text); } catch (e) {
+                const start = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 50);
+                throw new Error(`risposta non valida${start ? ` (“${start}…”)` : ''}`);
+            }
+            if (!Array.isArray(json.elements)) throw new Error(json.error || 'risposta non valida');
+            if (!json.elements.length && json.remark) throw new Error(json.remark.replace(/\s+/g, ' ').slice(0, 80));
+            return json;
+        }
+
         async function fetchZoneTrails(b, signal) {
             const bb = `${b.south.toFixed(5)},${b.west.toFixed(5)},${b.north.toFixed(5)},${b.east.toFixed(5)}`;
-            const q = `[out:json][timeout:60];way["highway"~"^(path|footway|track|bridleway|steps)$"](${bb})->.w;.w out tags geom;rel(bw.w)["route"="hiking"];out body;`;
             const problems = [];
+
+            // 1) l'intermediario sul sito: si presenta correttamente a OpenStreetMap e tiene una copia delle zone
+            let proxyAnswered = false;
+            try {
+                const res = await fetchTimed(`${TRAILS_PROXY}?bbox=${bb}`, { headers: { Accept: 'application/json' } }, signal, 200000);
+                const type = res.headers.get('content-type') || '';
+                if (res.status !== 404 && type.includes('json')) {
+                    proxyAnswered = true;
+                    const json = parseOverpass(await res.text());
+                    return processTrails(osmToWays(json.elements), b);
+                }
+            } catch (err) {
+                if (signal && signal.aborted) throw err;
+                if (proxyAnswered) problems.push(`tuo sito: ${err.message}`);
+            }
+
+            // 2) direttamente dal browser ai server pubblici
+            const q = `[out:json][timeout:60];way["highway"~"^(path|footway|track|bridleway|steps)$"](${bb})->.w;.w out tags geom;rel(bw.w)["route"="hiking"];out body;`;
             for (const server of OVERPASS_SERVERS) {
                 const host = new URL(server).host;
-                for (let attempt = 0; attempt < 2; attempt++) {
-                    const ctrl = new AbortController();
-                    let timedOut = false;
-                    const stop = () => ctrl.abort();
-                    if (signal) signal.addEventListener('abort', stop, { once: true });
-                    const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 75000);
+                // se il sito ha già provato, un tentativo solo; altrimenti un secondo dopo 5 s se il server è occupato
+                for (let attempt = 0; attempt < (proxyAnswered ? 1 : 2); attempt++) {
                     let retry = false;
                     try {
-                        const res = await fetch(server, { method: 'POST', body: 'data=' + encodeURIComponent(q),
-                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+                        const res = await fetchTimed(server, {
+                            method: 'POST', body: 'data=' + encodeURIComponent(q), referrerPolicy: 'strict-origin-when-cross-origin',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                        }, signal, 75000);
                         if (!res.ok) {
-                            // server occupato: riprova una volta dopo qualche secondo
-                            retry = (res.status === 429 || res.status === 503 || res.status === 504) && attempt === 0;
-                            throw new Error(`risposta ${res.status}${res.status === 429 ? ' (troppe richieste)' : res.status >= 500 ? ' (server occupato)' : ''}`);
+                            retry = [502, 503, 504].includes(res.status);
+                            throw new Error(`risposta ${res.status}${res.status === 429 ? ' (troppe richieste)' : res.status === 406 ? ' (richiesta rifiutata)' : res.status >= 500 ? ' (server occupato)' : ''}`);
                         }
-                        const text = await res.text();
-                        let json;
-                        try { json = JSON.parse(text); } catch (e) { throw new Error('risposta non valida'); }
-                        if (!(json.elements || []).length && json.remark) throw new Error(json.remark.replace(/\s+/g, ' ').slice(0, 80));
-                        return processTrails(osmToWays(json.elements || []), b);
+                        const json = parseOverpass(await res.text());
+                        return processTrails(osmToWays(json.elements), b);
                     } catch (err) {
                         if (signal && signal.aborted) throw err;
-                        const why = timedOut ? 'nessuna risposta in tempo'
-                            : err.name === 'TypeError' ? 'collegamento non riuscito (rete o permessi del server)' : err.message;
-                        if (!retry) { problems.push(`${host}: ${why}`); console.warn('Sentieri', host, err); break; }
-                    } finally {
-                        clearTimeout(timer);
-                        if (signal) signal.removeEventListener('abort', stop);
+                        if (!retry || attempt + 1 >= (proxyAnswered ? 1 : 2)) { problems.push(`${host}: ${err.message}`); console.warn('Sentieri', host, err); break; }
                     }
-                    await new Promise(r => setTimeout(r, 4000));
+                    await new Promise(r => setTimeout(r, 5000));
                 }
             }
             throw new Error(problems.join(' · ') || 'Sentieri non disponibili');
