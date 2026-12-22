@@ -15,14 +15,12 @@ Non pubblicare su `main` finché Netlify è collegato al repository (consuma cre
       con un file di stile già pronto nello zip; caricare i font dal sito stesso.
 - [ ] **App installabile e funzionante senza rete** (Home del telefono, offline con carte e zone salvate).
       Dopo il punto sopra.
-- [ ] **Pubblicazione automatica da GitHub** (`.github/workflows/pubblica.yml`, scritto):
-  1. Staccare Netlify: app.netlify.com → sito → Site configuration → Build & deploy →
-     Continuous deployment → Manage repository → Unlink.
-  2. Su GitHub, Settings → Secrets and variables → Actions:
-     segreti `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`;
-     variabili `FTP_DIR_PROVA` e `FTP_DIR` (percorso come in FileZilla, "Sito remoto").
-  3. Prima pubblicazione nella cartella di prova (branch di lavoro) e controllo.
-  4. Portare il branch di lavoro su `main` → pubblica sul sito vero; `main` torna allineato al sito.
+- [ ] **Aggiornamento automatico dal sito** (`deploy/aggiorna.php`, scritto; l'FTP di Aruba resta chiuso):
+  1. Caricare in `/cai/` `aggiorna.php` e `aggiorna-chiave.php` (quest'ultimo non è nel repository).
+  2. Diagnosi: `https://luigiparisi.com/cai/aggiorna.php?chiave=…&diagnosi=1`.
+  3. Webhook su GitHub (Settings → Webhooks) con indirizzo e chiave; cancellare i vecchi segreti FTP.
+  4. Prova sul branch di lavoro → `bussola-prova/`; poi portare il branch su `main` → `bussola/`.
+  5. Staccare Netlify (Unlink) prima di aggiornare `main`.
 
 ## 3. Nuovi contenuti didattici
 
