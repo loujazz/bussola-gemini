@@ -161,7 +161,7 @@
         .zp-item.is-on { background: #F1EBDE; }
         .zp-ic { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #EDE6D7; color: #1F2A2E; }
         .zp-item.is-on .zp-ic { background: #1F2A2E; color: #FAF7F0; }
-        #zone-toast { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 45; max-width: calc(100% - 24px); }
+        #zone-toast { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 45; max-width: calc(100% - 24px); width: max-content; white-space: normal; line-height: 1.35; text-align: center; }
         #zone-modal .leaflet-control-attribution { font-size: 10.5px; }
         #map-credits { left: 12px; bottom: 12px; }
         #map-credits .credits-short { display: none; }
@@ -3058,27 +3058,42 @@
         async function fetchZoneTrails(b, signal) {
             const bb = `${b.south.toFixed(5)},${b.west.toFixed(5)},${b.north.toFixed(5)},${b.east.toFixed(5)}`;
             const q = `[out:json][timeout:60];way["highway"~"^(path|footway|track|bridleway|steps)$"](${bb})->.w;.w out tags geom;rel(bw.w)["route"="hiking"];out body;`;
-            let lastErr;
+            const problems = [];
             for (const server of OVERPASS_SERVERS) {
-                const ctrl = new AbortController();
-                const stop = () => ctrl.abort();
-                if (signal) signal.addEventListener('abort', stop, { once: true });
-                const timer = setTimeout(stop, 75000);
-                try {
-                    const res = await fetch(server, { method: 'POST', body: 'data=' + encodeURIComponent(q),
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const json = await res.json();
-                    return processTrails(osmToWays(json.elements || []), b);
-                } catch (err) {
-                    lastErr = err;
-                    if (signal && signal.aborted) throw err;
-                } finally {
-                    clearTimeout(timer);
-                    if (signal) signal.removeEventListener('abort', stop);
+                const host = new URL(server).host;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    const ctrl = new AbortController();
+                    let timedOut = false;
+                    const stop = () => ctrl.abort();
+                    if (signal) signal.addEventListener('abort', stop, { once: true });
+                    const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, 75000);
+                    let retry = false;
+                    try {
+                        const res = await fetch(server, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+                        if (!res.ok) {
+                            // server occupato: riprova una volta dopo qualche secondo
+                            retry = (res.status === 429 || res.status === 503 || res.status === 504) && attempt === 0;
+                            throw new Error(`risposta ${res.status}${res.status === 429 ? ' (troppe richieste)' : res.status >= 500 ? ' (server occupato)' : ''}`);
+                        }
+                        const text = await res.text();
+                        let json;
+                        try { json = JSON.parse(text); } catch (e) { throw new Error('risposta non valida'); }
+                        if (!(json.elements || []).length && json.remark) throw new Error(json.remark.replace(/\s+/g, ' ').slice(0, 80));
+                        return processTrails(osmToWays(json.elements || []), b);
+                    } catch (err) {
+                        if (signal && signal.aborted) throw err;
+                        const why = timedOut ? 'nessuna risposta in tempo'
+                            : err.name === 'TypeError' ? 'collegamento non riuscito (rete o permessi del server)' : err.message;
+                        if (!retry) { problems.push(`${host}: ${why}`); console.warn('Sentieri', host, err); break; }
+                    } finally {
+                        clearTimeout(timer);
+                        if (signal) signal.removeEventListener('abort', stop);
+                    }
+                    await new Promise(r => setTimeout(r, 4000));
                 }
             }
-            throw lastErr || new Error('Sentieri non disponibili');
+            throw new Error(problems.join(' · ') || 'Sentieri non disponibili');
         }
 
         // Elementi Overpass -> vie con classe (c = segnato, p = sentiero, t = carrareccia) e numeri dei sentieri
@@ -3294,13 +3309,14 @@
                 const img = await buildZoneImage(lat, lon, (d, n) => setZoneStep(1, 'run', `${d} di ${n} pezzi da OpenTopoMap`, Math.round(d / n * 100)), signal);
                 setZoneStep(1, 'ok');
                 setZoneStep(2, 'run', 'scarico i sentieri da OpenStreetMap…');
-                let trails = null;
+                let trails = null, trailsError = '';
                 try {
                     trails = await fetchZoneTrails(img.bounds, signal);
                     setZoneStep(2, 'ok', `${trails.c.length + trails.p.length + trails.t.length} tratti, ${new Set(trails.l.map(l => l[2])).size} sentieri numerati`);
                 } catch (err) {
                     if (signal.aborted) throw err;
-                    setZoneStep(2, 'warn', 'non disponibili ora: potrai riprovare da “Le mie zone”');
+                    setZoneStep(2, 'warn', `non disponibili ora (${err.message}): potrai riprovare da “Le mie zone”`);
+                    trailsError = err.message;
                 }
                 setZoneStep(3, 'ok');
                 const rec = { id: 'zona-' + Date.now().toString(36), name, lat, lon, widthKm: img.widthKm, bounds: img.bounds, image: img.blob, trails, created: Date.now() };
@@ -3313,7 +3329,7 @@
                 if (currentTab !== 'map-align') switchTab('map-align');
                 loadMapPack(rec.id);
                 showZoneToast(!saved ? 'Zona creata, ma questo browser non permette di salvarla: andrà persa chiudendo la pagina.'
-                    : trails ? `Zona “${name}” creata e salvata` : `Zona “${name}” creata senza sentieri: riprova da “Le mie zone”`, saved && trails ? 'ok' : 'warn');
+                    : trails ? `Zona “${name}” creata e salvata` : `Zona “${name}” creata senza sentieri (${trailsError}). Riprova da “Le mie zone”.`, saved && trails ? 'ok' : 'warn');
             } catch (err) {
                 const aborted = signal.aborted;
                 zoneAbort = null;
@@ -3375,7 +3391,7 @@
             t.classList.toggle('!bg-[#8A5A12]', kind !== 'ok');
             t.classList.remove('hidden');
             clearTimeout(showZoneToast.timer);
-            showZoneToast.timer = setTimeout(() => t.classList.add('hidden'), kind === 'ok' ? 3500 : 6000);
+            showZoneToast.timer = setTimeout(() => t.classList.add('hidden'), kind === 'ok' ? 3500 : 12000);
         }
 
         function zoneLink(z) {
@@ -3422,7 +3438,7 @@
                 showZoneToast(`Sentieri aggiunti a “${z.name}”`);
             } catch (err) {
                 if (btn) btn.disabled = false;
-                showZoneToast('Sentieri ancora non disponibili: riprova più tardi.', 'warn');
+                showZoneToast(`Sentieri ancora non disponibili (${err.message}). Riprova più tardi.`, 'warn');
             }
         }
 
