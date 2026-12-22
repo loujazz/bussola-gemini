@@ -516,104 +516,12 @@
 
                     <!-- LAYER 1: CARTA TOPOGRAFICA -->
                     <g id="map-group" transform="translate(0, 0) scale(1)">
-                        <!-- Sfondo Carta Invecchiata -->
-                        <rect id="map-bg-rect" x="0" y="0" width="1000" height="1000" fill="#f8f6ed" stroke="#334155" stroke-width="4" />
                         <image id="custom-map-image" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" style="display:none" href=""/>
                         <!-- Reticolo chilometrico (disegnato dall'app in base alla scala della carta) -->
                         <g id="km-grid" style="display:none" pointer-events="none"></g>
                         <!-- Sentieri da OpenStreetMap, disegnati dall'app sopra la carta -->
                         <g id="trails-layer" style="display:none" pointer-events="none"></g>
 
-                        <g id="map-drawn-content">
-                        <!-- Meridiani Verticali (Reticolo Blu di orientamento carta) -->
-                        <g stroke="#0284c7" stroke-width="1.2" opacity="0.35">
-                            <line x1="100" y1="0" x2="100" y2="1000" stroke-dasharray="3 3" />
-                            <line x1="250" y1="0" x2="250" y2="1000" />
-                            <line x1="400" y1="0" x2="400" y2="1000" stroke-dasharray="3 3" />
-                            <line x1="550" y1="0" x2="550" y2="1000" />
-                            <line x1="700" y1="0" x2="700" y2="1000" stroke-dasharray="3 3" />
-                            <line x1="850" y1="0" x2="850" y2="1000" />
-                        </g>
-
-                        <!-- Paralleli Orizzontali -->
-                        <g stroke="#0284c7" stroke-width="0.8" opacity="0.2">
-                            <line x1="0" y1="150" x2="1000" y2="150" />
-                            <line x1="0" y1="300" x2="1000" y2="300" />
-                            <line x1="0" y1="450" x2="1000" y2="450" />
-                            <line x1="0" y1="600" x2="1000" y2="600" />
-                            <line x1="0" y1="750" x2="1000" y2="750" />
-                            <line x1="0" y1="900" x2="1000" y2="900" />
-                        </g>
-
-                        <!-- CURVE DI LIVELLO ALTOMETRICHE -->
-                        <g stroke="#b45309" stroke-width="1.2" fill="none" opacity="0.35">
-                            <path d="M 100 200 C 350 150, 750 300, 950 250" stroke-width="2.5" />
-                            <path d="M 100 230 C 350 180, 750 330, 950 280" />
-                            <path d="M 100 260 C 350 210, 750 360, 950 310" />
-                            <path d="M 100 290 C 350 240, 750 390, 950 340" />
-                            <path d="M 750 290 C 820 290, 890 350, 850 420 C 800 480, 680 430, 680 370 C 680 320, 710 290, 750 290 Z" />
-                            <path d="M 750 310 C 800 310, 860 360, 830 410 C 790 460, 700 415, 700 370 C 700 330, 720 310, 750 310 Z" />
-                            <path d="M 750 330 C 780 330, 830 370, 810 400 C 780 430, 720 390, 720 370 C 720 350, 735 330, 750 330 Z" stroke-width="2" />
-                            <path d="M 150 750 C 250 680, 480 650, 600 780" />
-                            <path d="M 130 780 C 230 710, 460 680, 580 810" />
-                            <path d="M 110 810 C 210 740, 440 710, 560 840" />
-                            <path d="M 90 840 C 190 770, 420 740, 540 870" />
-                        </g>
-
-                        <!-- IDROGRAFIA -->
-                        <g stroke="#38bdf8" stroke-width="1.8" fill="none" opacity="0.6">
-                            <path d="M 500 250 C 450 320, 420 450, 390 550 C 370 650, 320 700, 200 750" />
-                            <text x="360" y="440" font-size="11" fill="#0284c7" font-weight="semibold" font-style="italic" transform="rotate(75, 360, 440)">Rio Piastroso</text>
-                            <path d="M 700 400 C 650 500, 620 620, 580 750" />
-                        </g>
-
-                        <!-- SENTIERI CAI E ALTA VIA DEI PARCHI -->
-                        <path d="M 350 700 C 390 600, 480 500, 550 250" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="6 4" opacity="0.85" />
-                        <path d="M 350 700 C 280 620, 240 500, 550 250" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 4" opacity="0.75" />
-                        <path d="M 100 200 C 350 150, 750 300, 950 250" fill="none" stroke="#ef4444" stroke-width="4.5" stroke-dasharray="8 5" opacity="0.9" />
-
-                        <!-- Punti di interesse -->
-                        <circle cx="350" cy="700" r="8" fill="#10b981" stroke="#ffffff" stroke-width="2" />
-                        <circle cx="350" cy="700" r="3" fill="#ffffff" />
-                        <text x="362" y="705" font-size="14" font-weight="900" fill="#0f172a" font-family="sans-serif">DOGANACCIA (1415m)</text>
-                        <text x="362" y="720" font-size="10" font-weight="bold" fill="#059669" font-family="sans-serif">STAZIONE DI PARTENZA</text>
-
-                        <line x1="550" y1="210" x2="550" y2="250" stroke="#0f172a" stroke-width="2.5" />
-                        <line x1="542" y1="222" x2="558" y2="222" stroke="#0f172a" stroke-width="2.5" />
-                        <polygon points="550,210 575,220 550,230" fill="#ef4444" />
-                        <circle cx="550" cy="250" r="6" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" />
-                        <text x="562" y="248" font-size="14" font-weight="900" fill="#0f172a" font-family="sans-serif">PASSO DELLA CROCE ARCANA (1669m)</text>
-                        <text x="562" y="262" font-size="10" font-weight="bold" fill="#b91c1c" font-family="sans-serif">VALICO APPENNINICO • CAI 286</text>
-
-                        <circle cx="750" cy="370" r="5" fill="#475569" />
-                        <path d="M 742 365 L 750 350 L 758 365 Z" fill="#475569" />
-                        <text x="760" y="374" font-size="12" font-weight="800" fill="#334155" font-family="sans-serif">IL PIZZO (1706m)</text>
-
-                        <circle cx="210" cy="550" r="4" fill="#475569" />
-                        <text x="218" y="554" font-size="12" font-weight="700" fill="#475569" font-family="sans-serif">Le Piagge (1421m)</text>
-
-                        <!-- Indicazioni di rotta -->
-                        <line x1="350" y1="700" x2="550" y2="250" stroke="#0284c7" stroke-width="3" stroke-dasharray="8 4" opacity="0.8" />
-                        <polygon points="460,452 450,475 440,455" fill="#0284c7" transform="rotate(-23.96, 450, 462)" />
-
-                        <!-- Cartigli sentieri -->
-                        <rect x="425" y="540" width="48" height="18" rx="4" fill="#ffffff" stroke="#ef4444" stroke-width="1.2" />
-                        <text x="449" y="553" font-size="10" font-weight="bold" fill="#ef4444" text-anchor="middle" font-family="monospace">286</text>
-
-                        <rect x="230" y="585" width="55" height="18" rx="4" fill="#ffffff" stroke="#ef4444" stroke-width="1.2" />
-                        <text x="257" y="598" font-size="10" font-weight="bold" fill="#ef4444" text-anchor="middle" font-family="monospace">286A</text>
-
-                        <rect x="800" y="210" width="38" height="16" rx="3" fill="#ef4444" />
-                        <text x="819" y="222" font-size="9" font-weight="extrabold" fill="#ffffff" text-anchor="middle" font-family="sans-serif">AVP</text>
-
-                        <g transform="translate(920, 100)">
-                            <circle cx="0" cy="0" r="30" fill="#ffffff" stroke="#334155" stroke-width="1.5" />
-                            <line x1="0" y1="-25" x2="0" y2="25" stroke="#ef4444" stroke-width="2" />
-                            <polygon points="0,-25 -6,-8 6,-8" fill="#ef4444" />
-                            <line x1="-25" y1="0" x2="25" y2="0" stroke="#334155" stroke-width="1" />
-                            <text x="0" y="-30" font-size="11" font-weight="black" fill="#ef4444" text-anchor="middle">NORD MAPPA</text>
-                        </g>
-                        </g> <!-- FINE MAP-DRAWN-CONTENT -->
                     </g> <!-- FINE LAYER 1 MAPPA -->
 
                     <!-- LAYER ROTTA PERSONALIZZATA -->
@@ -1386,9 +1294,6 @@
             changeOpacity(70);
             changeCompassScale(1.15);
 
-            // Sfondo neutro: mappa SVG hardcoded mai visibile
-            document.getElementById('map-bg-rect').style.display = 'none';
-            document.getElementById('map-drawn-content').style.display = 'none';
 
             setupFieldControls();
             setupInterface();
@@ -1498,8 +1403,6 @@
 
             if (tabId === 'explore') {
                 document.getElementById('section-explore').classList.remove('hidden');
-                document.getElementById('map-bg-rect').style.display = 'none';
-                document.getElementById('map-drawn-content').style.display = 'none';
             } else if (tabId === 'map-align') {
                 document.getElementById('section-map-align').classList.remove('hidden');
                 updateExerciseProgress();
@@ -2694,42 +2597,6 @@
             changeCompassScale(sc);
         }
 
-        function snapToPoint(point) {
-            if (point === 'doganaccia') {
-                compassX = 350;
-                compassY = 700;
-                bodyRotation = 24;
-                bezelRotation = 336;
-            } else if (point === 'crocearcana') {
-                compassX = 550;
-                compassY = 250;
-                bodyRotation = 0;
-                bezelRotation = 0;
-            }
-            applyRotations();
-            updateCompassPosition();
-        }
-
-        function resetRotationsAndScale() {
-            bodyRotation = 0;
-            bezelRotation = 0;
-            compassX = 500;
-            compassY = 640;
-            const sc = currentMapPack ? realCompassScale(currentMapPack) : 1.15;
-
-            const opSlider = document.getElementById('slider-opacity');
-            if (opSlider) opSlider.value = 70;
-            const scSlider = document.getElementById('slider-scale');
-            if (scSlider) scSlider.value = sc;
-
-            changeOpacity(70);
-            changeCompassScale(sc);
-            if (currentMapPack && mapView.zoom > 1) { mapView.cx = compassX; mapView.cy = compassY; applyMapView(); }
-            if (benchMode) { clearBenchFocus(false); setBenchPose(); }
-            applyRotations();
-            updateCompassPosition();
-        }
-
         // GESTIONE COORDINATE MOUSE/TOUCH RELATIVE A SVG
         function getSVGCoords(e) {
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -3123,12 +2990,6 @@
                     imgEl.setAttribute('href', e.target.result);
                     imgEl.style.display = 'block';
                 }
-                const bgRect = document.getElementById('map-bg-rect');
-                if (bgRect) bgRect.style.display = 'none';
-
-                const drawnContent = document.getElementById('map-drawn-content');
-                if (drawnContent) drawnContent.style.display = 'none';
-
                 const badge = document.getElementById('map-upload-badge');
                 if (badge) {
                     badge.textContent = file.name;
@@ -3139,11 +3000,6 @@
                 updateStatus(`<span class="dot bg-sea"></span> Mappa personalizzata`);
             };
             reader.readAsDataURL(file);
-        }
-
-        function toggleMapOverlay(visible) {
-            const overlay = document.getElementById('map-drawn-content');
-            if (overlay) overlay.style.display = visible ? 'block' : 'none';
         }
 
         // Carte precaricate: immagine (OpenTopoMap, 1500 px per circa 10 km) + scala (larghezza in km) + crediti.
@@ -3368,8 +3224,6 @@
         function loadMapFromUrl(url, name, btnId) {
             const imgEl = document.getElementById('custom-map-image');
             if (imgEl) { imgEl.setAttribute('href', url); imgEl.style.display = 'block'; }
-            document.getElementById('map-bg-rect').style.display = 'none';
-            document.getElementById('map-drawn-content').style.display = 'none';
             const badge = document.getElementById('map-upload-badge');
             if (badge) badge.classList.add('hidden');
             clearMapGrid();
