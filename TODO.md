@@ -21,11 +21,11 @@ Netlify è scollegato dal repository.
 
 - [ ] **"Dove sono?" (triangolazione):** sul terreno si prende l'azimut di due riferimenti veri,
       si riportano sulla carta, dove le linee si incrociano lì sei tu.
-- [ ] **Quiz sull'anatomia:** "Dov'è la freccia d'orientamento?", tocchi il punto giusto, punteggio finale.
 - [ ] **Guida al primo avvio:** tre o quattro fumetti su dove toccare (ghiera, corpo, spostamento, carta).
 
 ## Fatto
 
+- [x] Quiz sull'anatomia (Anatomia → Quiz): 10 domande "Dov'è?", "Cos'è questo?", "A cosa serve?", livelli Base ed Esperto, record nel browser, "Rivedi" sugli errori.
 - [x] Pannello di aggiornamento: pulsanti Aggiorna/Apri per prova e sito vero, novità da caricare, registro.
 - [x] Netlify scollegato; `main` allineato al branch di lavoro e al sito.
 - [x] Aggiornamento dal sito: `aggiorna.php` scarica l'app da GitHub con un link (provato sulla cartella di prova).

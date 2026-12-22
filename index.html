@@ -323,6 +323,48 @@
         }
         @media (max-width: 340px) { .dock .dock-btn { width: 31px; } .dock .dock-sep { margin: 6px 1px; } }
         .snap-flash { animation: snapFlash 0.45s ease-out; display: inline-block; }
+        /* Quiz sull'anatomia */
+        #canvas-container.quiz-on .hotspot { fill: rgba(31,42,46,.10); stroke: #1F2A2E; stroke-opacity: .55; }
+        #canvas-container.quiz-on .hotspot:hover { fill: rgba(31,42,46,.22); }
+        #canvas-container.quiz-on .hotspot.qz-hi { fill: rgba(210,71,28,.32); stroke: #D2471C; stroke-opacity: 1; stroke-width: 3; }
+        #canvas-container.quiz-on .hotspot.qz-ok { fill: rgba(46,107,79,.55); stroke: #2E6B4F; stroke-opacity: 1; stroke-width: 3; }
+        #canvas-container.quiz-on .hotspot.qz-ko { fill: rgba(190,40,20,.55); stroke: #A32A12; stroke-opacity: 1; stroke-width: 3; }
+        #canvas-container.quiz-expert .hotspot:not(.qz-ok):not(.qz-hi):not(.qz-ko) { display: none !important; }
+        #canvas-container.quiz-on #compass-status, #canvas-container.quiz-on #interaction-tip, #canvas-container.quiz-on #bench-caption { display: none !important; }
+        #canvas-container.quiz-expert #cartography-svg { cursor: crosshair !important; }
+        .qz-ring { fill: none; stroke: #2E6B4F; stroke-width: 3; pointer-events: none; }
+        .qz-ring.acc { stroke: #D2471C; animation: qzPulse 1.1s ease-in-out infinite; }
+        .qz-ring.ok { animation: qzPulse 1.1s ease-in-out 3; }
+        .qz-mark { stroke-width: 4; stroke-linecap: round; pointer-events: none; }
+        @keyframes qzPulse { 0%,100% { stroke-opacity: 1; } 50% { stroke-opacity: .25; } }
+        #qz-chip { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 25; background: #1F2A2E; color: #FAF7F0; border-radius: 999px; padding: 9px 16px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 14px rgba(31,42,46,.25); white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+        #qz-chip small { font-weight: 500; opacity: .7; margin-right: 6px; font-size: 13px; }
+        .qz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .qz-bar { height: 6px; background: #EDE6D7; border-radius: 99px; overflow: hidden; margin: 10px 0 16px; }
+        .qz-bar > i { display: block; height: 100%; background: #D2471C; border-radius: 99px; transition: width .3s; }
+        .qz-kind { font: 600 11px/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .12em; text-transform: uppercase; color: #D2471C; }
+        .qz-q { font: 600 21px/1.25 Fraunces, Georgia, serif; color: #1F2A2E; margin: 6px 0 4px; }
+        .qz-desc { font-size: 14px; line-height: 1.5; color: #3D4643; background: #F6F1E6; border-radius: 14px; padding: 12px 14px; margin-top: 8px; }
+        .qz-help { font-size: 12.5px; color: #6A6F66; margin-top: 4px; }
+        .qz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .qz-choice { min-height: 48px; border-radius: 14px; background: #F1EBDE; color: #1F2A2E; font-weight: 600; font-size: 14px; padding: 8px 10px; text-align: center; transition: background .15s; }
+        .qz-choice:hover:not(:disabled) { background: #E9E1D1; }
+        .qz-choice:disabled { cursor: default; }
+        .qz-choice.ok { background: #DCEBE1; color: #1E4D37; box-shadow: inset 0 0 0 2px #2E6B4F; }
+        .qz-choice.ko { background: #F8DED3; color: #8A2A0C; box-shadow: inset 0 0 0 2px #C2441C; }
+        .qz-fb { border-radius: 16px; padding: 13px 15px; margin-top: 14px; font-size: 13.5px; line-height: 1.5; }
+        .qz-fb.ok { background: #E3EFE7; color: #1E4D37; } .qz-fb.ko { background: #FBE6DD; color: #7A2A10; }
+        .qz-fb .qz-fb-t { display: block; font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+        .qz-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; }
+        .qz-score { text-align: center; padding: 6px 0 4px; }
+        .qz-score .big { font: 700 56px/1 Fraunces, Georgia, serif; color: #1F2A2E; margin-top: 12px; }
+        .qz-score .big span { font-size: 28px; color: #6A6F66; }
+        .qz-score .rec { display: inline-block; margin-top: 10px; font-weight: 600; font-size: 13px; padding: 5px 12px; border-radius: 99px; background: #EEE9DE; color: #6A6F66; }
+        .qz-score .rec.new { background: #FBE3D9; color: #D2471C; }
+        .qz-err { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #EAE2D2; font-size: 14px; }
+        .qz-err small { display: block; color: #6A6F66; font-size: 12.5px; }
+        .qz-pts { font: 600 13px "IBM Plex Mono", ui-monospace, monospace; color: #2E6B4F; background: #E3EFE7; padding: 4px 10px; border-radius: 99px; }
+        .seg.seg-sm .seg-btn { padding: 5px 10px; font-size: 12px; }
         /* Home: logo e titolo */
         .home-hint { display: inline-flex; align-items: center; gap: 4px; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0;
             color: #FFFDF8; background: #1F2A2E; border-radius: 999px; padding: 3px 9px 3px 7px; opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .15s; pointer-events: none; }
@@ -1037,9 +1079,17 @@
             <section id="section-explore" class="panel p-5">
                 <header class="mb-4">
                     <div class="eyebrow mb-1">Anatomia</div>
-                    <h2 class="font-serif text-[20px] font-semibold leading-tight text-ink">Esplora i componenti</h2>
-                    <p class="text-[12.5px] text-muted mt-1">Scegli una parte dall'elenco o tocca i cerchi arancioni sulla bussola.</p>
+                    <h2 id="anat-title" class="font-serif text-[20px] font-semibold leading-tight text-ink">Esplora i componenti</h2>
+                    <div class="seg mt-3" role="group" aria-label="Modalità anatomia">
+                        <button type="button" id="anat-btn-esplora" class="seg-btn is-active" onclick="setAnatomyMode('esplora')">Esplora</button>
+                        <button type="button" id="anat-btn-quiz" class="seg-btn" onclick="setAnatomyMode('quiz')">Quiz</button>
+                    </div>
+                    <p id="anat-sub" class="text-[12.5px] text-muted mt-3">Scegli una parte dall'elenco o tocca i cerchi arancioni sulla bussola.</p>
                 </header>
+
+                <div id="quiz-body" class="hidden" aria-live="polite"></div>
+
+                <div id="explore-body">
 
                 <!-- Scheda del componente selezionato -->
                 <div id="detail-panel" class="mb-4 p-4 rounded-2xl bg-[#FBEEE7] transition-all hidden">
@@ -1064,6 +1114,7 @@
                     <div id="parts-grid" class="contents"></div>
                 </div>
                 <p class="text-[11px] text-faint mt-3">* componente presente solo su alcuni modelli</p>
+                </div>
             </section>
 
             <!-- SEZIONE DECLINAZIONE -->
@@ -1354,6 +1405,7 @@
         }
 
         function selectPart(id) {
+            if (quiz.active) { quizTapPart(id); return; }
             if (selectedPartId !== null) {
                 const prevCard = document.getElementById(`part-card-${selectedPartId}`);
                 if (prevCard) prevCard.classList.remove('is-active');
@@ -1431,7 +1483,7 @@
             }
 
             if (tabId !== 'field') exitFieldMode();
-            if (tabId !== 'explore') exitBench();
+            if (tabId !== 'explore') { if (quiz.active || anatomyMode === 'quiz') setAnatomyMode('esplora'); exitBench(); }
             if (tabId === 'field') enterFieldMode();
             if (tabId === 'explore') enterBench();
         }
@@ -1562,6 +1614,235 @@
             document.getElementById('interaction-tip').classList.remove('benched-hidden');
             if (!benchMode) return;
             if (animate) animateViewBox([0, 0, 1000, 1000]); else { cartographySvg.setAttribute('viewBox', '0 0 1000 1000'); updateCachedCTM(); }
+        }
+
+        // =====================================================================
+        // QUIZ SULL'ANATOMIA: 10 domande sui componenti, livello Base o Esperto
+        // =====================================================================
+        let anatomyMode = 'esplora';
+        const quiz = { active: false, level: 'base', qs: [], i: 0, pts: 0, answered: false, errors: [], ended: false };
+        const QUIZ_N = 10;
+        const qzName = id => compassParts.find(p => p.id === id).name.replace('*', '').trim();
+        const qzShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const qzEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const qzPhone = () => window.matchMedia('(max-width: 639px)').matches;
+
+        function setAnatomyMode(mode) {
+            anatomyMode = mode;
+            document.getElementById('anat-btn-esplora').classList.toggle('is-active', mode === 'esplora');
+            document.getElementById('anat-btn-quiz').classList.toggle('is-active', mode === 'quiz');
+            document.getElementById('explore-body').classList.toggle('hidden', mode === 'quiz');
+            document.getElementById('quiz-body').classList.toggle('hidden', mode !== 'quiz');
+            document.getElementById('anat-sub').classList.toggle('hidden', mode === 'quiz');
+            document.getElementById('anat-title').textContent = mode === 'quiz' ? 'Quiz sui componenti' : 'Esplora i componenti';
+            if (mode === 'quiz') {
+                closeDetails();
+                if (benchMode) clearBenchFocus(false);
+                if (!document.getElementById('toggle-mirror').checked) toggleMirror(true);   // specchio, croce e mirino stanno sul coperchio
+                toggleHotspots(true);
+                const box = document.getElementById('toggle-hotspots'); if (box) box.checked = true;
+                quizStart(quiz.level);
+            } else {
+                quiz.active = false;
+                quizClearCanvas();
+                document.getElementById('canvas-container').classList.remove('quiz-on', 'quiz-expert');
+            }
+        }
+
+        function quizStart(level) {
+            quiz.level = level;
+            const ids = qzShuffle(compassParts.map(p => p.id)).slice(0, QUIZ_N);
+            const kinds = qzShuffle(['dove', 'dove', 'dove', 'dove', 'cosa', 'cosa', 'cosa', 'serve', 'serve', 'serve']);
+            quiz.qs = ids.map((id, k) => {
+                const q = { id, kind: kinds[k] };
+                if (q.kind !== 'dove') q.choices = qzShuffle([id, ...qzShuffle(compassParts.map(p => p.id).filter(x => x !== id)).slice(0, 3)]);
+                return q;
+            });
+            Object.assign(quiz, { active: true, i: 0, pts: 0, answered: false, errors: [], ended: false });
+            const cc = document.getElementById('canvas-container');
+            cc.classList.add('quiz-on');
+            cc.classList.toggle('quiz-expert', level === 'esperto');
+            quizRender();
+        }
+
+        function quizClearCanvas() {
+            document.querySelectorAll('.qz-extra').forEach(e => e.remove());
+            document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('qz-hi', 'qz-ok', 'qz-ko'));
+            document.getElementById('qz-chip')?.remove();
+        }
+
+        function quizChip(html) {
+            let ch = document.getElementById('qz-chip');
+            if (!html) { ch?.remove(); return; }
+            if (!ch) { ch = document.createElement('div'); ch.id = 'qz-chip'; document.getElementById('canvas-container').appendChild(ch); }
+            ch.innerHTML = html;
+        }
+
+        function quizSvg(parent, tag, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            for (const k in attrs) el.setAttribute(k, attrs[k]);
+            el.classList.add('qz-extra');
+            parent.appendChild(el);
+            return el;
+        }
+
+        function quizRing(id, cls) {
+            const hs = document.getElementById(`hotspot-${id}`);
+            if (!hs) return;
+            hs.classList.add(cls === 'acc' ? 'qz-hi' : 'qz-ok');
+            quizSvg(hs.parentNode, 'circle', { cx: hs.getAttribute('cx'), cy: hs.getAttribute('cy'), r: 25, class: `qz-ring ${cls}` });
+        }
+
+        function quizLevelSeg() {
+            return `<div class="seg seg-sm" role="group" aria-label="Livello del quiz">
+                <button type="button" class="seg-btn ${quiz.level === 'base' ? 'is-active' : ''}" onclick="quizStart('base')" title="I punti da toccare si vedono">Base</button>
+                <button type="button" class="seg-btn ${quiz.level === 'esperto' ? 'is-active' : ''}" onclick="quizStart('esperto')" title="Si tocca direttamente la bussola, senza punti">Esperto</button></div>`;
+        }
+
+        // Porta in vista una parte del pannello sul telefono
+        function quizSheet(open, el) {
+            if (!qzPhone()) return;
+            if (open) window.expandSheet && window.expandSheet(); else window.collapseSheet && window.collapseSheet();
+            if (el) requestAnimationFrame(() => {
+                const sheet = document.getElementById('sidebar-panel');
+                sheet.scrollTop += el.getBoundingClientRect().top - sheet.getBoundingClientRect().top - 28;
+            });
+        }
+
+        function quizRender() {
+            const box = document.getElementById('quiz-body');
+            quizClearCanvas();
+            if (quiz.ended) { quizRenderEnd(); return; }
+            const q = quiz.qs[quiz.i], name = qzName(q.id);
+            let html = `<div class="qz-top"><span class="text-[13px] text-muted">Domanda <b class="text-ink">${quiz.i + 1}</b> di ${QUIZ_N}</span>
+                <span class="qz-pts">${quiz.pts} ${quiz.pts === 1 ? 'punto' : 'punti'}</span>${quizLevelSeg()}</div>
+                <div class="qz-bar"><i style="width:${quiz.i / QUIZ_N * 100}%"></i></div><div id="qz-question">`;
+            if (q.kind === 'dove') {
+                html += `<div class="qz-kind">Dov'è…?</div><div class="qz-q">Tocca: ${qzEsc(name)}</div>
+                    <div class="qz-help">${quiz.level === 'base' ? 'Tocca uno dei punti sulla bussola.' : 'Tocca direttamente la parte sulla bussola.'}</div>`;
+                quizChip(`<small>Tocca:</small>${qzEsc(name)}`);
+            } else {
+                if (q.kind === 'cosa') {
+                    html += `<div class="qz-kind">Cos'è questo?</div><div class="qz-q">Come si chiama il punto evidenziato?</div>`;
+                    quizRing(q.id, 'acc');
+                    quizChip('<small>Cos\'è</small>il punto arancione?');
+                } else {
+                    const desc = compassParts.find(p => p.id === q.id).desc.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '…');
+                    html += `<div class="qz-kind">A cosa serve?</div><div class="qz-q">Quale componente è?</div><div class="qz-desc">“${qzEsc(desc)}”</div>`;
+                }
+                html += `<div class="qz-choices">${q.choices.map(c => `<button type="button" class="qz-choice" data-id="${c}" onclick="quizChoose(${c})">${qzEsc(qzName(c))}</button>`).join('')}</div>`;
+            }
+            html += `</div><div id="qz-feedback"></div>`;
+            box.innerHTML = html;
+            initSlideSelectors();
+            quizSheet(q.kind === 'serve', document.getElementById('qz-question'));
+        }
+
+        function quizTapPart(id) {
+            const q = quiz.qs[quiz.i];
+            if (!quiz.active || quiz.ended || quiz.answered || !q || q.kind !== 'dove') return;
+            quizAnswer(id === q.id, id);
+        }
+
+        // Tocco sulla bussola fuori dai punti: nel livello Esperto vale la parte più vicina
+        function quizTapPoint(lx, ly) {
+            const q = quiz.qs[quiz.i];
+            if (!quiz.active || quiz.ended || quiz.answered || !q || q.kind !== 'dove') return;
+            const help = document.querySelector('#qz-question .qz-help');
+            if (quiz.level !== 'esperto') {
+                if (help) { help.textContent = 'Tocca uno dei cerchi grigi sulla bussola.'; help.classList.add('snap-flash'); setTimeout(() => help.classList.remove('snap-flash'), 500); }
+                return;
+            }
+            let best = null, bestD = Infinity;
+            compassParts.forEach(p => {
+                const hs = document.getElementById(`hotspot-${p.id}`);
+                if (!hs) return;
+                const d = Math.hypot(lx - +hs.getAttribute('cx'), ly - +hs.getAttribute('cy'));
+                if (d < bestD) { bestD = d; best = p.id; }
+            });
+            if (best === null || bestD > 120) {
+                if (help) help.textContent = 'Tocca sulla bussola, sulla parte che pensi sia quella giusta.';
+                return;
+            }
+            const ok = best === q.id, col = ok ? '#2E6B4F' : '#A32A12', s = 9;
+            const body = document.getElementById('compass-main-body');
+            quizSvg(body, 'line', { x1: lx - s, y1: ly - s, x2: lx + s, y2: ly + s, stroke: col, class: 'qz-mark' });
+            quizSvg(body, 'line', { x1: lx - s, y1: ly + s, x2: lx + s, y2: ly - s, stroke: col, class: 'qz-mark' });
+            quizAnswer(ok, best);
+        }
+
+        function quizChoose(id) {
+            const q = quiz.qs[quiz.i];
+            if (!quiz.active || quiz.answered || !q || q.kind === 'dove') return;
+            document.querySelectorAll('.qz-choice').forEach(b => {
+                b.disabled = true;
+                const c = +b.dataset.id;
+                if (c === q.id) b.classList.add('ok'); else if (c === id) b.classList.add('ko');
+            });
+            quizAnswer(id === q.id, id);
+        }
+
+        function quizAnswer(ok, gotId) {
+            const q = quiz.qs[quiz.i], name = qzName(q.id), part = compassParts.find(p => p.id === q.id);
+            quiz.answered = true;
+            if (ok) quiz.pts++;
+            else quiz.errors.push({ id: q.id, kind: q.kind, got: gotId });
+            document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('qz-hi'));
+            document.querySelectorAll('.qz-ring.acc').forEach(e => e.remove());
+            quizRing(q.id, 'ok');
+            if (!ok && gotId && q.kind === 'dove') document.getElementById(`hotspot-${gotId}`)?.classList.add('qz-ko');
+            quizChip(ok ? `Giusto · ${qzEsc(name)}` : `${qzEsc(name)} è il punto verde`);
+            let title;
+            if (ok) title = `Giusto: ${qzEsc(name)}`;
+            else if (q.kind === 'dove') title = `Non è qui: hai toccato ${qzEsc(qzName(gotId))}`;
+            else title = `Era: ${qzEsc(name)}`;
+            const more = !ok && q.kind === 'dove' ? `La <b>${qzEsc(name)}</b> è il punto verde sulla bussola. ` : '';
+            const last = quiz.i === QUIZ_N - 1;
+            const fb = document.getElementById('qz-feedback');
+            fb.innerHTML = `<div class="qz-fb ${ok ? 'ok' : 'ko'}"><span class="qz-fb-t">${title}</span>${more}${qzEsc(part.desc)}</div>
+                <div class="qz-actions"><button type="button" class="btn btn-primary" id="qz-next" onclick="quizNext()">${last ? 'Vedi il risultato' : 'Avanti'} →</button></div>`;
+            document.querySelector('.qz-pts').textContent = `${quiz.pts} ${quiz.pts === 1 ? 'punto' : 'punti'}`;
+            document.querySelector('.qz-bar > i').style.width = `${(quiz.i + 1) / QUIZ_N * 100}%`;
+            quizSheet(q.kind === 'serve', fb);
+            if (!qzPhone()) document.getElementById('qz-next').focus({ preventScroll: true });
+        }
+
+        function quizNext() {
+            quiz.i++;
+            quiz.answered = false;
+            if (quiz.i >= QUIZ_N) quiz.ended = true;
+            quizRender();
+        }
+
+        function quizRenderEnd() {
+            const key = `bussola-quiz-record-${quiz.level}`;
+            let rec = 0;
+            try { rec = +localStorage.getItem(key) || 0; } catch (e) {}
+            const isNew = quiz.pts > rec;
+            if (isNew) { try { localStorage.setItem(key, String(quiz.pts)); } catch (e) {} }
+            const recTxt = isNew ? (rec ? 'Nuovo record!' : 'Primo record') : `Il tuo record: ${rec}/${QUIZ_N}`;
+            const errs = quiz.errors.map(e => {
+                const how = e.kind === 'dove' ? 'Hai toccato' : 'Hai scelto';
+                return `<div class="qz-err"><div>${qzEsc(qzName(e.id))}<small>${how}: ${qzEsc(qzName(e.got))}</small></div>
+                    <button type="button" class="btn btn-ghost" onclick="quizReview(${e.id})">Rivedi</button></div>`;
+            }).join('');
+            const msg = quiz.pts === QUIZ_N ? 'Perfetto: conosci tutta la bussola.' : quiz.pts >= 7 ? 'Ottimo lavoro.' : quiz.pts >= 4 ? 'Buona base: ripassa le parti qui sotto.' : 'Ripassa i componenti in Esplora e riprova.';
+            document.getElementById('quiz-body').innerHTML = `
+                <div class="qz-score"><div class="qz-kind">Partita finita · livello ${quiz.level === 'esperto' ? 'Esperto' : 'Base'}</div>
+                    <div class="big">${quiz.pts}<span>/${QUIZ_N}</span></div>
+                    <div class="text-[13.5px] text-muted mt-2">${msg}</div>
+                    <div class="rec ${isNew ? 'new' : ''}">${recTxt}</div></div>
+                ${errs ? `<div class="mt-4 font-semibold text-[14px] text-ink">Da ripassare</div>${errs}` : ''}
+                <div class="qz-actions" style="justify-content:space-between;margin-top:16px">${quizLevelSeg()}
+                    <button type="button" class="btn btn-primary" onclick="quizStart(quiz.level)">Nuova partita</button></div>`;
+            initSlideSelectors();
+            quizClearCanvas();
+            quizSheet(true, document.getElementById('quiz-body'));
+        }
+
+        function quizReview(id) {
+            setAnatomyMode('esplora');
+            selectPart(id);
         }
 
         // =====================================================================
@@ -2350,6 +2631,7 @@
             const set = h => sheet.style.setProperty('--sheet-h', `${h}dvh`);
             const snap = open => { expanded = open; set(open ? FULL : PEEK); if (!open) sheet.scrollTop = 0; };
             window.collapseSheet = () => snap(false);
+            window.expandSheet = () => snap(true);
             handle.addEventListener('pointerdown', e => {
                 if (!mq.matches) return;
                 drag = { y: e.clientY, h: sheet.getBoundingClientRect().height, moved: false };
@@ -2691,6 +2973,8 @@
 
             const inWidth = Math.abs(localX) <= 135;
             const inHeight = localY >= -520 && localY <= 245;
+
+            if (quiz.active) { e.preventDefault(); quizTapPoint(localX, localY); return; }   // nel quiz la bussola non si muove
 
             if (benchMode && benchFocusId !== null && (!inWidth || !inHeight || distFromCenter > 125)) clearBenchFocus();
             if (!inWidth || !inHeight) {
