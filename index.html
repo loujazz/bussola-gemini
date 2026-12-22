@@ -123,6 +123,46 @@
         #pan-hint { left: 50%; transform: translateX(-50%); bottom: 50px; }
         #canvas-container.field-mode #map-scalebar, #canvas-container.field-mode #pan-hint { display: none; }
         #canvas-container.is-panning, #canvas-container.is-panning * { cursor: grabbing !important; }
+
+        /* Crea zona: finestra di scelta */
+        #zone-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; background: rgba(31,42,46,.38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); padding: 24px; }
+        #zone-modal.hidden { display: none; }
+        #zone-modal .zm-card { width: min(1080px, 100%); height: min(660px, 100%); display: flex; background: #FFFDF8; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 70px rgba(31,42,46,.35); }
+        #zone-map-wrap { position: relative; flex: 1; min-width: 0; background: #E8E2D4; overflow: hidden; }
+        #zone-map { position: absolute; inset: 0; }
+        #zone-square { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2.5px solid #D2471C; border-radius: 4px; box-shadow: 0 0 0 9999px rgba(31,42,46,.28); pointer-events: none; z-index: 500; }
+        #zone-square::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%);
+            background: linear-gradient(#D2471C,#D2471C) center/2px 100% no-repeat, linear-gradient(#D2471C,#D2471C) center/100% 2px no-repeat; }
+        #zone-square .zs-lbl { position: absolute; left: 50%; top: -13px; transform: translateX(-50%); background: #D2471C; color: #fff; font: 600 11.5px/1 'IBM Plex Mono', monospace; padding: 5px 8px; border-radius: 7px; white-space: nowrap; }
+        #zone-map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 600; white-space: nowrap; }
+        #zone-side { width: 340px; flex: none; display: flex; flex-direction: column; padding: 22px 22px 18px; overflow-y: auto; }
+        .zm-field { display: flex; align-items: center; gap: 8px; background: #F1EBDE; border-radius: 12px; padding: 0 5px 0 12px; min-height: 42px; }
+        .zm-field input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 14px; color: #1F2A2E; }
+        .zm-field:focus-within { box-shadow: 0 0 0 2px #D2471C; }
+        .zm-k { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #6A6F66; margin-bottom: 6px; }
+        .zm-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid #EDE6D7; }
+        .zm-row:last-child { border-bottom: 0; }
+        .zm-row b { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #1F2A2E; }
+        .zm-bar { height: 8px; border-radius: 99px; background: #EDE6D7; overflow: hidden; }
+        .zm-bar > i { display: block; height: 100%; width: 0; background: #D2471C; border-radius: 99px; transition: width .2s; }
+        .zm-step { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; }
+        .zm-dot { width: 22px; height: 22px; border-radius: 99px; flex: none; display: grid; place-items: center; background: #EDE6D7; color: #6A6F66; font: 700 11px Inter, sans-serif; }
+        .zm-dot.run { background: #FBE3DA; color: #D2471C; }
+        .zm-dot.ok { background: #2E6B4F; color: #fff; }
+        .zm-dot.warn { background: #F6E7C8; color: #8A5A12; }
+        .zm-dot.run::before { content: ''; width: 12px; height: 12px; border: 2px solid #D2471C; border-right-color: transparent; border-radius: 99px; animation: zmspin .8s linear infinite; }
+        .zm-dot.run > span { display: none; }
+        @keyframes zmspin { to { transform: rotate(360deg); } }
+        .zm-ib { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #4C544F; }
+        .zm-ib:hover { background: #E9E1D1; color: #1F2A2E; }
+        #zones-pop { position: absolute; z-index: 40; width: 330px; padding: 12px; }
+        .zp-item { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; cursor: pointer; }
+        .zp-item:hover { background: #F6F1E6; }
+        .zp-item.is-on { background: #F1EBDE; }
+        .zp-ic { width: 36px; height: 36px; flex: none; border-radius: 12px; display: grid; place-items: center; background: #EDE6D7; color: #1F2A2E; }
+        .zp-item.is-on .zp-ic { background: #1F2A2E; color: #FAF7F0; }
+        #zone-toast { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 45; max-width: calc(100% - 24px); }
+        #zone-modal .leaflet-control-attribution { font-size: 10.5px; }
         #map-credits { left: 12px; bottom: 12px; }
         #map-credits .credits-short { display: none; }
         #canvas-container:has(#map-credits:not(.hidden)) #interaction-tip { bottom: 50px; }
@@ -239,6 +279,13 @@
             #compass-status { top: 62px; }
             #map-credits { left: auto; right: 8px; bottom: auto; top: 62px; }
             #map-scalebar { right: 8px; bottom: 66px; padding: 4px 8px; }
+            #zone-modal { padding: 0; align-items: stretch; }
+            #zone-modal .zm-card { height: 100%; border-radius: 0; flex-direction: column; }
+            #zone-map-wrap { flex: none; height: 44%; }
+            #zone-side { width: auto; flex: 1; padding: 16px 16px 14px; }
+            #zone-side .zm-actions { position: sticky; bottom: -14px; background: #FFFDF8; padding: 10px 0 14px; margin-bottom: -14px; }
+            #zones-pop { width: auto; left: 8px !important; right: 8px; }
+            #zone-toast { top: 104px; }
             #pan-hint { display: none !important; }
             #map-credits .credits-full { display: none; }
             #map-credits .credits-short { display: inline; }
@@ -316,6 +363,10 @@
                         <button onclick="loadMapPack('cusna')" id="btn-map-cusna" class="seg-btn">
                             <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Monte Cusna
                         </button>
+                        <!-- Zone create dall'utente (Crea zona) -->
+                        <button type="button" onclick="toggleZonesPop()" id="btn-my-zones" class="seg-btn" aria-haspopup="true" aria-expanded="false">
+                            <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7l10-5z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg><span id="my-zones-label" class="truncate max-w-[150px]">Le mie zone</span><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
                         <!-- Upload mappa personale -->
                         <label id="btn-map-upload" class="seg-btn" title="Carica una tua mappa: PNG, JPG o WebP, quadrata 1000×1000 px">
                             <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Carica <span class="hint">1000×1000</span>
@@ -324,6 +375,18 @@
                     </div>
                     <span id="map-upload-badge" class="hidden chip absolute right-1 top-[calc(100%+8px)] font-mono !text-[11px] !font-medium truncate max-w-[180px]" style="box-shadow: var(--sh-1);"></span>
                 </div>
+
+                <!-- Le mie zone -->
+                <div id="zones-pop" class="hidden float" role="dialog" aria-label="Le mie zone">
+                    <div class="flex items-center justify-between px-2 pt-1 pb-2">
+                        <span class="text-[11px] font-semibold tracking-wide uppercase text-muted">Le mie zone</span>
+                        <span class="text-[11px] text-muted">salvate in questo browser</span>
+                    </div>
+                    <div id="zones-list" class="flex flex-col gap-0.5"></div>
+                    <p id="zones-empty" class="hidden text-[12.5px] text-muted px-2 py-2 leading-snug">Nessuna zona ancora. Creane una scegliendola sulla carta: avrà reticolo, sentieri e bussola in scala come le carte già pronte.</p>
+                    <button type="button" onclick="openZoneModal()" class="btn btn-primary w-full justify-center mt-2"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova zona</button>
+                </div>
+                <span id="zone-toast" class="hidden chip !bg-forest !text-white" style="box-shadow: var(--sh-2);"></span>
 
                 <!-- Crediti della carta (richiesti dalla licenza) -->
                 <span id="map-credits" class="hidden chip absolute z-10 !text-[10.5px] !font-medium !text-[#3B4549] !bg-[#FFFDF8]/85 pointer-events-auto"></span>
@@ -857,7 +920,7 @@
                     </p>
                     <p class="text-[12px] text-muted leading-relaxed px-1">
                         <span class="font-semibold text-ink">Reticolo:</span>
-                        sulle carte di Monte Baldo e Monte Cusna i quadrati blu hanno 1 km di lato e le righe verticali puntano al Nord.
+                        sulle carte di Monte Baldo e Monte Cusna e sulle zone che crei i quadrati blu hanno 1 km di lato e le righe verticali puntano al Nord.
                         Sulle carte topografiche in scala 1:25.000 il reticolato chilometrico ha di solito quadrati di 1 km di lato, cioè 4 cm sulla carta.
                     </p>
                     <div id="trails-legend" class="hidden px-1">
@@ -1110,6 +1173,71 @@
         <button data-tab="calc" onclick="switchTab('calc')"><span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 20 16 5"/><path d="M9 20a7 7 0 0 0-1.8-4.6"/></svg></span>Declinazione</button>
     </nav>
 
+    <!-- CREA ZONA: finestra di scelta -->
+    <div id="zone-modal" class="hidden" aria-hidden="true">
+        <div class="zm-card" role="dialog" aria-modal="true" aria-labelledby="zm-title">
+            <div id="zone-map-wrap">
+                <div id="zone-map"></div>
+                <div id="zone-square"><span class="zs-lbl" id="zone-square-lbl">10 km</span></div>
+                <span id="zone-map-hint" class="chip !bg-ink/90 !text-[#FAF7F0]" style="box-shadow: var(--sh-2);">Sposta la carta: la zona è il riquadro arancione</span>
+            </div>
+            <div id="zone-side">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <div class="font-mono text-[11px] tracking-[.12em] uppercase text-accent">Nuova zona</div>
+                        <h2 id="zm-title" class="font-serif text-[22px] font-semibold text-ink leading-tight mt-1">Scegli dove esercitarti</h2>
+                    </div>
+                    <button type="button" class="zm-ib -mr-2 -mt-1" onclick="closeZoneModal()" aria-label="Chiudi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                </div>
+
+                <!-- Scelta -->
+                <div id="zm-pick" class="mt-5 flex flex-col gap-5 flex-1">
+                    <div>
+                        <label class="zm-k block" for="zm-search">Cerca un luogo</label>
+                        <form class="zm-field" onsubmit="searchZonePlace(event)">
+                            <svg class="ic-sm text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input id="zm-search" type="search" placeholder="Rifugio, cima, paese…" autocomplete="off" enterkeyhint="search">
+                            <button type="submit" class="btn !min-h-[32px] !px-3 !text-[12px] !bg-[#FFFDF8]">Cerca</button>
+                        </form>
+                        <p id="zm-search-msg" class="text-[11px] text-muted mt-1.5">Premi Invio per cercare · ricerca © OpenStreetMap Nominatim</p>
+                    </div>
+                    <div>
+                        <label class="zm-k block" for="zm-name">Nome della zona</label>
+                        <div class="zm-field"><svg class="ic-sm text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><input id="zm-name" type="text" maxlength="40" placeholder="Es. Rifugio Battisti" autocomplete="off"></div>
+                    </div>
+                    <div class="rounded-2xl bg-[#F6F1E6] px-4 py-2">
+                        <div class="zm-row"><span class="text-muted">Centro</span><b id="zm-center"></b></div>
+                        <div class="zm-row"><span class="text-muted">Lato</span><b id="zm-side"></b></div>
+                        <div class="zm-row"><span class="text-muted">Contenuto</span><span class="text-ink font-medium">carta, reticolo, sentieri</span></div>
+                    </div>
+                    <div class="zm-actions mt-auto flex flex-col gap-2.5">
+                        <p id="zm-error" class="hidden text-[12.5px] text-accent font-medium leading-snug"></p>
+                        <button type="button" onclick="startZoneCreation()" class="btn btn-primary w-full justify-center !min-h-[46px] !text-[14px]"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crea zona</button>
+                        <p class="text-[11px] text-muted leading-snug text-center">Serve la connessione. La zona viene salvata in questo browser e funziona poi anche senza rete.</p>
+                    </div>
+                </div>
+
+                <!-- Creazione in corso -->
+                <div id="zm-progress" class="hidden mt-3 flex-col gap-4 flex-1">
+                    <p id="zm-progress-name" class="text-[13px] text-muted"></p>
+                    <div class="rounded-2xl bg-[#F6F1E6] px-4 py-1.5">
+                        <div class="zm-step"><span class="zm-dot" id="zm-dot-1"><span>1</span></span>
+                            <div class="flex-1"><div class="text-[13.5px] font-semibold text-ink">Carta</div>
+                                <div class="text-[12px] text-muted mb-2" id="zm-msg-1">pezzi da OpenTopoMap</div>
+                                <div class="zm-bar"><i id="zm-bar-1"></i></div></div></div>
+                        <div class="zm-step"><span class="zm-dot" id="zm-dot-2"><span>2</span></span>
+                            <div class="flex-1"><div class="text-[13.5px] font-semibold text-ink">Sentieri</div>
+                                <div class="text-[12px] text-muted" id="zm-msg-2">da OpenStreetMap, dopo la carta</div></div></div>
+                        <div class="zm-step"><span class="zm-dot" id="zm-dot-3"><span>3</span></span>
+                            <div class="flex-1"><div class="text-[13.5px] font-semibold text-ink">Reticolo e scala</div>
+                                <div class="text-[12px] text-muted" id="zm-msg-3">calcolati dall'app</div></div></div>
+                    </div>
+                    <div class="zm-actions mt-auto"><button type="button" onclick="cancelZoneCreation()" class="btn w-full justify-center">Annulla</button></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
     <footer class="border-t border-line py-5 text-center text-[12px] text-muted">
         <div class="max-w-7xl mx-auto px-4">
@@ -1207,6 +1335,7 @@
 
             setupFieldControls();
             setupInterface();
+            setupZones();
             requestAnimationFrame(animateFrame);
         }
 
@@ -2654,6 +2783,7 @@
 
         function loadMapPack(id) {
             const pack = MAP_PACKS[id];
+            if (!pack.file && pack.blob) pack.file = URL.createObjectURL(pack.blob);
             loadMapFromUrl(pack.file, pack.name, `btn-map-${id}`);
             currentMapPack = pack;
             setRealScale();
@@ -2771,10 +2901,21 @@
 
         // Evidenzia il pulsante della mappa attiva nel selettore
         function setActiveMapButton(activeId) {
-            ['btn-hide-map', 'btn-map-baldo', 'btn-map-cusna', 'btn-map-upload'].forEach(id => {
+            // Le zone create si attivano dal bottone "Le mie zone", che mostra il nome della zona
+            const zoneId = activeId && activeId.startsWith('btn-map-zona-') ? activeId.slice(8) : null;
+            if (zoneId) activeId = 'btn-my-zones';
+            ['btn-hide-map', 'btn-map-baldo', 'btn-map-cusna', 'btn-my-zones', 'btn-map-upload'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.toggle('is-active', id === activeId);
             });
+            const lbl = document.getElementById('my-zones-label');
+            if (lbl) lbl.textContent = zoneId && MAP_PACKS[zoneId] ? MAP_PACKS[zoneId].name : 'Le mie zone';
+            // su telefono la barra scorre: tiene in vista la carta attiva
+            const el = document.getElementById(activeId), seg = el && el.closest('.seg');
+            if (seg && seg.scrollWidth > seg.clientWidth) {
+                const left = el.offsetLeft - (seg.clientWidth - el.offsetWidth) / 2;
+                seg.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+            }
         }
 
         function loadMapFromUrl(url, name, btnId) {
@@ -2810,6 +2951,507 @@
                     if (resEl) resEl.textContent = `${magVal}°`;
                 }
             }
+        }
+    </script>
+
+    <!-- CREA ZONA -->
+    <script>
+        // ---------------------------------------------------------------
+        // CREA ZONA: carta OpenTopoMap + sentieri OpenStreetMap per una zona qualsiasi,
+        // montati nel browser e salvati in questo browser (IndexedDB).
+        // ---------------------------------------------------------------
+        const ZONE_TILE = 256, ZONE_Z = 14, ZONE_SIZE = 1500;      // 1500 px al livello 14: circa 10 km
+        const ZONE_CREDITS = { credits: '© OpenStreetMap · SRTM · stile © OpenTopoMap (CC BY-SA)', creditsShort: '© OpenStreetMap · OpenTopoMap' };
+        const OVERPASS_SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+        const TRAIL_CLASS = { path: 'p', footway: 'p', steps: 'p', bridleway: 'p', track: 't' };
+        let zoneMap = null, zoneAbort = null, lastSearchAt = 0, zoneNameAuto = '';
+
+        const fmtNum = (v, d) => v.toFixed(d).replace('.', ',');
+        const lon2px = lon => (lon + 180) / 360 * ZONE_TILE * 2 ** ZONE_Z;
+        const lat2px = lat => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * ZONE_TILE * 2 ** ZONE_Z; };
+        const px2lon = x => x / (ZONE_TILE * 2 ** ZONE_Z) * 360 - 180;
+        const px2lat = y => { const n = Math.PI - 2 * Math.PI * y / (ZONE_TILE * 2 ** ZONE_Z); return 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n))); };
+
+        // Riquadro della zona attorno al centro: bordi geografici e lato in km
+        function zoneGeometry(lat, lon) {
+            const x0 = lon2px(lon) - ZONE_SIZE / 2, y0 = lat2px(lat) - ZONE_SIZE / 2;
+            const mpp = 156543.03392 * Math.cos(lat * Math.PI / 180) / 2 ** ZONE_Z;
+            return {
+                x0, y0, widthKm: +(ZONE_SIZE * mpp / 1000).toFixed(3),
+                bounds: { north: px2lat(y0), south: px2lat(y0 + ZONE_SIZE), west: px2lon(x0), east: px2lon(x0 + ZONE_SIZE) }
+            };
+        }
+
+        // ---------------------------------------------------------------- salvataggio nel browser
+        function zoneDb() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB non disponibile'));
+                const req = indexedDB.open('bussola-zone', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('zones', { keyPath: 'id' });
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function zoneStore(mode, fn) {
+            const db = await zoneDb();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('zones', mode);
+                const out = fn(tx.objectStore('zones'));
+                tx.oncomplete = () => resolve(out && out.result);
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+
+        function registerZone(rec) {
+            MAP_PACKS[rec.id] = {
+                name: rec.name, blob: rec.image, file: null, widthKm: rec.widthKm, bounds: rec.bounds,
+                trails: rec.trails ? rec.id : undefined, zone: true, lat: rec.lat, lon: rec.lon, created: rec.created, ...ZONE_CREDITS
+            };
+            if (rec.trails) trailsCache[rec.id] = rec.trails;
+        }
+
+        function savedZones() {
+            return Object.entries(MAP_PACKS).filter(([, p]) => p.zone).map(([id, p]) => ({ id, ...p })).sort((a, b) => b.created - a.created);
+        }
+
+        // ---------------------------------------------------------------- carta: pezzi di OpenTopoMap uniti in un'immagine
+        async function fetchWithRetry(url, signal, tries = 2) {
+            for (let i = 0; ; i++) {
+                try {
+                    const res = await fetch(url, { signal });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return res;
+                } catch (err) {
+                    if (signal && signal.aborted) throw err;
+                    if (i + 1 >= tries) throw err;
+                    await new Promise(r => setTimeout(r, 600));
+                }
+            }
+        }
+
+        async function buildZoneImage(lat, lon, onProgress, signal) {
+            const g = zoneGeometry(lat, lon);
+            const tx0 = Math.floor(g.x0 / ZONE_TILE), ty0 = Math.floor(g.y0 / ZONE_TILE);
+            const tx1 = Math.floor((g.x0 + ZONE_SIZE - 1) / ZONE_TILE), ty1 = Math.floor((g.y0 + ZONE_SIZE - 1) / ZONE_TILE);
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = ZONE_SIZE;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#F2EFE6'; ctx.fillRect(0, 0, ZONE_SIZE, ZONE_SIZE);
+            const jobs = [];
+            for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) jobs.push([tx, ty]);
+            let done = 0;
+            onProgress(0, jobs.length);
+            const one = async ([tx, ty]) => {
+                const res = await fetchWithRetry(`https://${'abc'[(tx + ty) % 3]}.tile.opentopomap.org/${ZONE_Z}/${tx}/${ty}.png`, signal);
+                const bmp = await createImageBitmap(await res.blob());
+                ctx.drawImage(bmp, tx * ZONE_TILE - g.x0, ty * ZONE_TILE - g.y0);
+                onProgress(++done, jobs.length);
+            };
+            for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(one));   // 4 alla volta: uso moderato del servizio
+            const toBlob = (type, q) => new Promise(r => canvas.toBlob(r, type, q));
+            let blob = await toBlob('image/webp', 0.8);
+            if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg', 0.85);   // Safari non salva in WebP
+            return { ...g, blob };
+        }
+
+        // ---------------------------------------------------------------- sentieri: OpenStreetMap (Overpass)
+        async function fetchZoneTrails(b, signal) {
+            const bb = `${b.south.toFixed(5)},${b.west.toFixed(5)},${b.north.toFixed(5)},${b.east.toFixed(5)}`;
+            const q = `[out:json][timeout:60];way["highway"~"^(path|footway|track|bridleway|steps)$"](${bb})->.w;.w out tags geom;rel(bw.w)["route"="hiking"];out body;`;
+            let lastErr;
+            for (const server of OVERPASS_SERVERS) {
+                const ctrl = new AbortController();
+                const stop = () => ctrl.abort();
+                if (signal) signal.addEventListener('abort', stop, { once: true });
+                const timer = setTimeout(stop, 75000);
+                try {
+                    const res = await fetch(server, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctrl.signal });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    return processTrails(osmToWays(json.elements || []), b);
+                } catch (err) {
+                    lastErr = err;
+                    if (signal && signal.aborted) throw err;
+                } finally {
+                    clearTimeout(timer);
+                    if (signal) signal.removeEventListener('abort', stop);
+                }
+            }
+            throw lastErr || new Error('Sentieri non disponibili');
+        }
+
+        // Elementi Overpass -> vie con classe (c = segnato, p = sentiero, t = carrareccia) e numeri dei sentieri
+        function osmToWays(elements) {
+            const relsOfWay = {};
+            elements.filter(e => e.type === 'relation' && e.tags && e.tags.route === 'hiking' && e.tags.state !== 'proposed').forEach(r => {
+                (r.members || []).filter(m => m.type === 'way').forEach(m => (relsOfWay[m.ref] = relsOfWay[m.ref] || []).push(r.tags));
+            });
+            const ways = [];
+            elements.filter(e => e.type === 'way' && e.geometry).forEach(w => {
+                const rels = relsOfWay[w.id] || [];
+                const cls = rels.length ? 'c' : TRAIL_CLASS[(w.tags || {}).highway];
+                if (!cls) return;
+                ways.push({ coords: w.geometry.filter(Boolean).map(p => [p.lon, p.lat]), cls, refs: rels.map(t => (t.ref || '').trim()).filter(Boolean) });
+            });
+            return ways;
+        }
+
+        // Stessa elaborazione di tools/build_trails.py: proiezione sulla carta, ritaglio, semplificazione, etichette
+        function processTrails(ways, b) {
+            const mY = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+            const yn = mY(b.north), ys = mY(b.south);
+            const proj = ([lon, lat]) => [(lon - b.west) / (b.east - b.west) * 1000, (yn - mY(lat)) / (yn - ys) * 1000];
+            const simplify = (pts, tol) => {
+                if (pts.length < 3) return pts;
+                const [x1, y1] = pts[0], [x2, y2] = pts[pts.length - 1], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1e-9;
+                let im = 0, dm = -1;
+                for (let i = 1; i < pts.length - 1; i++) {
+                    const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + x2 * y1 - y2 * x1) / L;
+                    if (d > dm) { dm = d; im = i; }
+                }
+                if (dm <= tol) return [pts[0], pts[pts.length - 1]];
+                return simplify(pts.slice(0, im + 1), tol).slice(0, -1).concat(simplify(pts.slice(im), tol));
+            };
+            const runsOf = pts => {
+                const out = []; let cur = [];
+                for (const [x, y] of pts) {
+                    if (x >= -8 && x <= 1008 && y >= -8 && y <= 1008) cur.push([x, y]);
+                    else { if (cur.length > 1) out.push(cur); cur = []; }
+                }
+                if (cur.length > 1) out.push(cur);
+                return out;
+            };
+            const pathD = run => 'M' + run.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+            const len = run => run.reduce((a, p, i) => i ? a + Math.hypot(p[0] - run[i - 1][0], p[1] - run[i - 1][1]) : a, 0);
+            const out = { p: [], t: [], c: [], l: [] }, byRef = {};
+            for (const w of ways) for (let run of runsOf(w.coords.map(proj))) {
+                run = simplify(run, 0.35);
+                out[w.cls].push(pathD(run));
+                for (const r of w.refs) (byRef[r] = byRef[r] || []).push(run);
+            }
+            const step = 110, placed = [];
+            const total = runs => runs.reduce((s, r) => s + len(r), 0);
+            Object.entries(byRef).sort((a, b) => total(b[1]) - total(a[1])).forEach(([ref, runs]) => {
+                const mine = [];
+                runs.sort((a, b) => len(b) - len(a)).forEach(run => {
+                    let acc = step * 0.5;
+                    for (let i = 0; i < run.length - 1; i++) {
+                        const [x1, y1] = run[i], [x2, y2] = run[i + 1], seg = Math.hypot(x2 - x1, y2 - y1);
+                        while (acc <= seg) {
+                            const t = acc / seg, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+                            if (x > 20 && x < 980 && y > 20 && y < 980
+                                && mine.every(q => Math.hypot(x - q[0], y - q[1]) > step * 0.8)
+                                && placed.every(q => Math.hypot(x - q[0], y - q[1]) > 28)) {
+                                out.l.push([+x.toFixed(1), +y.toFixed(1), ref]); mine.push([x, y]); placed.push([x, y]);
+                            }
+                            acc += step;
+                        }
+                        acc -= seg;
+                    }
+                });
+            });
+            return out;
+        }
+
+        // ---------------------------------------------------------------- finestra di scelta
+        function loadLeaflet() {
+            if (window.L) return Promise.resolve();
+            if (loadLeaflet.p) return loadLeaflet.p;
+            const css = document.createElement('link');
+            css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css';
+            document.head.appendChild(css);
+            loadLeaflet.p = new Promise((resolve, reject) => {
+                const js = document.createElement('script');
+                js.src = 'vendor/leaflet/leaflet.js';
+                js.onload = resolve; js.onerror = () => { loadLeaflet.p = null; reject(new Error('Leaflet non caricato')); };
+                document.head.appendChild(js);
+            });
+            return loadLeaflet.p;
+        }
+
+        function updateZoneSquare() {
+            if (!zoneMap) return;
+            const px = ZONE_SIZE * 2 ** (zoneMap.getZoom() - ZONE_Z);
+            const sq = document.getElementById('zone-square');
+            sq.style.width = sq.style.height = px + 'px';
+            const c = zoneMap.getCenter(), g = zoneGeometry(c.lat, c.lng), km = fmtNum(g.widthKm, 1);
+            document.getElementById('zone-square-lbl').textContent = `${km} km`;
+            document.getElementById('zm-center').textContent = `${fmtNum(c.lat, 4)}° N  ${fmtNum(c.lng, 4)}° E`;
+            document.getElementById('zm-side').textContent = `${km} × ${km} km`;
+        }
+
+        function showZoneStep(step) {
+            document.getElementById('zm-pick').classList.toggle('hidden', step !== 'pick');
+            document.getElementById('zm-pick').classList.toggle('flex', step === 'pick');
+            document.getElementById('zm-progress').classList.toggle('hidden', step !== 'progress');
+            document.getElementById('zm-progress').classList.toggle('flex', step === 'progress');
+            document.getElementById('zm-title').textContent = step === 'pick' ? 'Scegli dove esercitarti' : 'Creo la zona…';
+            document.getElementById('zone-map-hint').style.display = step === 'pick' ? '' : 'none';
+            if (zoneMap) {
+                const on = step === 'pick';
+                ['dragging', 'touchZoom', 'scrollWheelZoom', 'doubleClickZoom', 'keyboard'].forEach(k => zoneMap[k] && zoneMap[k][on ? 'enable' : 'disable']());
+                const zc = document.querySelector('#zone-map .leaflet-control-zoom');
+                if (zc) zc.style.display = on ? '' : 'none';
+            }
+        }
+
+        async function openZoneModal(opts = {}) {
+            closeZonesPop();
+            const modal = document.getElementById('zone-modal');
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+            document.getElementById('zm-error').classList.add('hidden');
+            document.getElementById('zm-search-msg').textContent = opts.message || 'Premi Invio per cercare · ricerca © OpenStreetMap Nominatim';
+            document.getElementById('zm-name').value = opts.name || '';
+            zoneNameAuto = '';
+            showZoneStep('pick');
+            try {
+                await loadLeaflet();
+            } catch (err) {
+                showZoneError('Non riesco a caricare la carta per scegliere la zona: controlla la connessione e riprova.');
+                return;
+            }
+            const cur = currentMapPack ? { lat: (currentMapPack.bounds.north + currentMapPack.bounds.south) / 2, lon: (currentMapPack.bounds.west + currentMapPack.bounds.east) / 2 } : null;
+            const center = opts.lat != null ? [opts.lat, opts.lon] : cur ? [cur.lat, cur.lon] : [44.4, 10.9];
+            const zoom = opts.lat != null || cur ? 11.75 : 7;
+            if (!zoneMap) {
+                zoneMap = L.map('zone-map', { zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 5, maxZoom: 16 });
+                zoneMap.attributionControl.setPrefix('Leaflet');
+                L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                    subdomains: 'abc', maxZoom: 17, attribution: '© OpenStreetMap · SRTM · © OpenTopoMap (CC BY-SA)'
+                }).addTo(zoneMap);
+                zoneMap.on('move zoom resize', updateZoneSquare);
+            }
+            zoneMap.invalidateSize();
+            zoneMap.setView(center, zoom, { animate: false });
+            updateZoneSquare();
+            if (!opts.name) setTimeout(() => document.getElementById('zm-search').focus({ preventScroll: true }), 50);
+        }
+
+        function closeZoneModal() {
+            if (zoneAbort) { cancelZoneCreation(); return; }
+            const modal = document.getElementById('zone-modal');
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        function showZoneError(msg) {
+            const el = document.getElementById('zm-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        // Ricerca per nome (Nominatim): solo su Invio, al massimo una richiesta al secondo
+        async function searchZonePlace(e) {
+            e.preventDefault();
+            const q = document.getElementById('zm-search').value.trim();
+            const msg = document.getElementById('zm-search-msg');
+            if (!q || !zoneMap) return;
+            const wait = 1100 - (Date.now() - lastSearchAt);
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+            lastSearchAt = Date.now();
+            msg.textContent = 'Cerco…';
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q=${encodeURIComponent(q)}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const [hit] = await res.json();
+                if (!hit) { msg.textContent = `Nessun luogo trovato per “${q}”. Prova con un altro nome o sposta la carta.`; return; }
+                zoneMap.setView([+hit.lat, +hit.lon], Math.max(zoneMap.getZoom(), 11.75));
+                const nameEl = document.getElementById('zm-name');
+                const short = (hit.name || hit.display_name.split(',')[0]).slice(0, 40);
+                if (!nameEl.value || nameEl.value === zoneNameAuto) { nameEl.value = short; zoneNameAuto = short; }
+                msg.textContent = hit.display_name.split(',').slice(0, 3).join(',');
+            } catch (err) {
+                msg.textContent = 'Ricerca non disponibile ora: sposta la carta a mano.';
+            }
+        }
+
+        function setZoneStep(n, state, text, pct) {
+            const dot = document.getElementById(`zm-dot-${n}`);
+            dot.className = 'zm-dot' + (state ? ' ' + state : '');
+            dot.innerHTML = state === 'ok' ? '<svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+                : state === 'warn' ? '<span style="display:inline">!</span>' : `<span>${n}</span>`;
+            if (text != null) document.getElementById(`zm-msg-${n}`).textContent = text;
+            if (pct != null) document.getElementById('zm-bar-1').style.width = pct + '%';
+        }
+
+        async function startZoneCreation() {
+            if (zoneAbort || !zoneMap) return;
+            const c = zoneMap.getCenter();
+            const lat = +c.lat.toFixed(5), lon = +c.lng.toFixed(5);
+            const name = (document.getElementById('zm-name').value.trim() || document.getElementById('zm-search').value.trim()
+                || `Zona ${fmtNum(lat, 3)} ${fmtNum(lon, 3)}`).slice(0, 40);
+            document.getElementById('zm-error').classList.add('hidden');
+            document.getElementById('zm-progress-name').textContent = `“${name}” · ci vogliono pochi secondi.`;
+            setZoneStep(1, 'run', 'pezzi da OpenTopoMap', 0);
+            setZoneStep(2, '', 'da OpenStreetMap, dopo la carta');
+            setZoneStep(3, '', "calcolati dall'app");
+            showZoneStep('progress');
+            zoneAbort = new AbortController();
+            const signal = zoneAbort.signal;
+            try {
+                const img = await buildZoneImage(lat, lon, (d, n) => setZoneStep(1, 'run', `${d} di ${n} pezzi da OpenTopoMap`, Math.round(d / n * 100)), signal);
+                setZoneStep(1, 'ok');
+                setZoneStep(2, 'run', 'scarico i sentieri da OpenStreetMap…');
+                let trails = null;
+                try {
+                    trails = await fetchZoneTrails(img.bounds, signal);
+                    setZoneStep(2, 'ok', `${trails.c.length + trails.p.length + trails.t.length} tratti, ${new Set(trails.l.map(l => l[2])).size} sentieri numerati`);
+                } catch (err) {
+                    if (signal.aborted) throw err;
+                    setZoneStep(2, 'warn', 'non disponibili ora: potrai riprovare da “Le mie zone”');
+                }
+                setZoneStep(3, 'ok');
+                const rec = { id: 'zona-' + Date.now().toString(36), name, lat, lon, widthKm: img.widthKm, bounds: img.bounds, image: img.blob, trails, created: Date.now() };
+                let saved = true;
+                try { await zoneStore('readwrite', st => st.put(rec)); } catch (err) { saved = false; }
+                registerZone(rec);
+                zoneAbort = null;
+                await new Promise(r => setTimeout(r, trails ? 350 : 1400));
+                closeZoneModal();
+                if (currentTab !== 'map-align') switchTab('map-align');
+                loadMapPack(rec.id);
+                showZoneToast(!saved ? 'Zona creata, ma questo browser non permette di salvarla: andrà persa chiudendo la pagina.'
+                    : trails ? `Zona “${name}” creata e salvata` : `Zona “${name}” creata senza sentieri: riprova da “Le mie zone”`, saved && trails ? 'ok' : 'warn');
+            } catch (err) {
+                const aborted = signal.aborted;
+                zoneAbort = null;
+                showZoneStep('pick');
+                if (!aborted) showZoneError('Non riesco a scaricare la carta: controlla la connessione e riprova tra poco.');
+            }
+        }
+
+        function cancelZoneCreation() {
+            if (zoneAbort) zoneAbort.abort();
+        }
+
+        // ---------------------------------------------------------------- "Le mie zone"
+        function renderZonesList() {
+            const list = document.getElementById('zones-list');
+            const zones = savedZones();
+            document.getElementById('zones-empty').classList.toggle('hidden', zones.length > 0);
+            const ago = t => {
+                const d = Math.floor((Date.now() - t) / 86400000);
+                return d <= 0 ? 'creata oggi' : d === 1 ? 'creata ieri' : `${d} giorni fa`;
+            };
+            const icon = (d, label, fn) => `<button type="button" class="zm-ib" aria-label="${label}" title="${label}" onclick="event.stopPropagation(); ${fn}"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`;
+            list.innerHTML = zones.map(z => {
+                const on = currentMapPack === MAP_PACKS[z.id];
+                const esc = z.name.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+                return `<div class="zp-item ${on ? 'is-on' : ''}" onclick="loadMapPack('${z.id}'); closeZonesPop();">
+                    <span class="zp-ic"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>
+                    <div class="flex-1 min-w-0"><div class="text-[13.5px] font-semibold text-ink truncate">${esc}</div>
+                        <div class="text-[11.5px] text-muted font-mono truncate">${fmtNum(z.widthKm, 1)} km · ${ago(z.created)}${z.trails ? '' : ' · senza sentieri'}</div></div>
+                    ${z.trails ? '' : icon('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', 'Riprova a scaricare i sentieri', `retryZoneTrails('${z.id}', this)`)}
+                    ${icon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', 'Copia il link della zona', `copyZoneLink('${z.id}')`)}
+                    ${icon('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', 'Elimina la zona', `deleteZone('${z.id}')`)}
+                </div>`;
+            }).join('');
+        }
+
+        function toggleZonesPop() {
+            const pop = document.getElementById('zones-pop');
+            if (!pop.classList.contains('hidden')) { closeZonesPop(); return; }
+            if (!savedZones().length) { openZoneModal(); return; }
+            renderZonesList();
+            const btn = document.getElementById('btn-my-zones'), cc = document.getElementById('canvas-container');
+            const r = btn.getBoundingClientRect(), cr = cc.getBoundingClientRect(), tb = document.getElementById('map-toolbar').getBoundingClientRect();
+            pop.style.left = Math.max(8, Math.min(r.left - cr.left, cr.width - 342)) + 'px';
+            pop.style.top = (tb.bottom - cr.top + 8) + 'px';
+            pop.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeZonesPop() {
+            document.getElementById('zones-pop').classList.add('hidden');
+            document.getElementById('btn-my-zones').setAttribute('aria-expanded', 'false');
+        }
+
+        function showZoneToast(text, kind = 'ok') {
+            const t = document.getElementById('zone-toast');
+            t.textContent = text;
+            t.classList.toggle('!bg-forest', kind === 'ok');
+            t.classList.toggle('!bg-[#8A5A12]', kind !== 'ok');
+            t.classList.remove('hidden');
+            clearTimeout(showZoneToast.timer);
+            showZoneToast.timer = setTimeout(() => t.classList.add('hidden'), kind === 'ok' ? 3500 : 6000);
+        }
+
+        function zoneLink(z) {
+            return `${location.origin}${location.pathname}?zona=${z.lat.toFixed(5)},${z.lon.toFixed(5)}&nome=${encodeURIComponent(z.name)}`;
+        }
+
+        async function copyZoneLink(id) {
+            const z = MAP_PACKS[id], url = zoneLink(z);
+            try {
+                await navigator.clipboard.writeText(url);
+                showZoneToast(`Link copiato: chi lo apre trova l'app su “${z.name}”`);
+            } catch (err) {
+                window.prompt('Copia questo link e invialo:', url);
+            }
+        }
+
+        async function deleteZone(id) {
+            const z = MAP_PACKS[id];
+            if (!z || !confirm(`Eliminare la zona “${z.name}” da questo browser?`)) return;
+            const wasActive = currentMapPack === z;
+            try { await zoneStore('readwrite', st => st.delete(id)); } catch (err) { /* non salvata: basta toglierla dall'elenco */ }
+            if (z.file) URL.revokeObjectURL(z.file);
+            delete MAP_PACKS[id];
+            delete trailsCache[id];
+            if (wasActive) hideMap();
+            if (savedZones().length) renderZonesList(); else closeZonesPop();
+        }
+
+        async function retryZoneTrails(id, btn) {
+            const z = MAP_PACKS[id];
+            if (!z) return;
+            if (btn) btn.disabled = true;
+            showZoneToast('Scarico i sentieri…');
+            try {
+                const trails = await fetchZoneTrails(z.bounds);
+                trailsCache[id] = trails;
+                z.trails = id;
+                try {
+                    const rec = await zoneStore('readonly', st => st.get(id));
+                    if (rec) await zoneStore('readwrite', st => st.put({ ...rec, trails }));
+                } catch (err) { /* resta solo per questa sessione */ }
+                if (currentMapPack === z) loadTrails(z);
+                renderZonesList();
+                showZoneToast(`Sentieri aggiunti a “${z.name}”`);
+            } catch (err) {
+                if (btn) btn.disabled = false;
+                showZoneToast('Sentieri ancora non disponibili: riprova più tardi.', 'warn');
+            }
+        }
+
+        // ---------------------------------------------------------------- avvio: zone salvate e link condivisi
+        async function setupZones() {
+            document.addEventListener('pointerdown', e => {
+                const pop = document.getElementById('zones-pop');
+                if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !e.target.closest('#btn-my-zones')) closeZonesPop();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                if (!document.getElementById('zone-modal').classList.contains('hidden')) closeZoneModal();
+                else closeZonesPop();
+            });
+            try {
+                const recs = await zoneStore('readonly', st => st.getAll());
+                (recs || []).forEach(registerZone);
+            } catch (err) { /* browser senza salvataggio: le zone valgono solo per la sessione */ }
+
+            const params = new URLSearchParams(location.search);
+            const m = (params.get('zona') || '').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
+            if (!m) return;
+            const lat = +m[1], lon = +m[2], name = (params.get('nome') || '').slice(0, 40);
+            history.replaceState(null, '', location.pathname);
+            if (Math.abs(lat) > 85 || Math.abs(lon) > 180) return;
+            switchTab('map-align');
+            const same = savedZones().find(z => Math.abs(z.lat - lat) < 1e-4 && Math.abs(z.lon - lon) < 1e-4);
+            if (same) loadMapPack(same.id);
+            else openZoneModal({ lat, lon, name, message: 'Zona condivisa con te: premi “Crea zona” per scaricarla in questo browser.' });
         }
     </script>
 </body>
