@@ -5,7 +5,7 @@
 #
 # Da impostare su GitHub: Settings > Secrets and variables > Actions
 #   Secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
-#   Variables: FTP_DIR_PROVA, FTP_DIR  (percorso come in FileZilla, es. /public_html/cai/bussola/)
+#   Variables: FTP_DIR_PROVA, FTP_DIR  (percorso come in FileZilla, "Sito remoto": es. /www.dominio.it/cai/bussola)
 #              FTP_PROTOCOL  (facoltativa: ftps se vuota; mettere ftp se il server non supporta la cifratura)
 #              FTP_SECURITY  (facoltativa: strict se vuota; loose solo se il certificato del server dà errore)
 #
