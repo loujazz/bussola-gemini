@@ -118,12 +118,26 @@ function aggiorna($ramo, $rif) {
 @set_time_limit(150);
 ignore_user_abort(true);
 
+// Intestazioni della richiesta, anche dietro un proxy (Aruba)
+function intestazione($nome) {
+    $k = 'HTTP_' . strtoupper(str_replace('-', '_', $nome));
+    if (!empty($_SERVER[$k])) return (string) $_SERVER[$k];
+    if (!empty($_SERVER['REDIRECT_' . $k])) return (string) $_SERVER['REDIRECT_' . $k];
+    if (function_exists('getallheaders')) {
+        foreach ((array) getallheaders() as $h => $v) if (strcasecmp($h, $nome) === 0) return (string) $v;
+    }
+    return '';
+}
+$metodo = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? ''));
+$firma = intestazione('X-Hub-Signature-256');
+$evento = intestazione('X-GitHub-Event');
+$corpo = file_get_contents('php://input');
+
 // --- Chiamata da GitHub (webhook) ---
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $corpo = file_get_contents('php://input');
-    $firma = $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '';
-    if (!hash_equals('sha256=' . hash_hmac('sha256', $corpo, $CHIAVE), $firma)) fine(403, 'Firma non valida.');
-    $evento = $_SERVER['HTTP_X_GITHUB_EVENT'] ?? '';
+if ($metodo === 'POST' || $firma !== '' || $evento !== '') {
+    if (!hash_equals('sha256=' . hash_hmac('sha256', (string) $corpo, $CHIAVE), $firma)) {
+        fine(403, 'Firma non valida. (metodo ' . $metodo . ', firma ' . ($firma !== '' ? 'presente' : 'assente') . ', corpo ' . strlen((string) $corpo) . ' byte)');
+    }
     if ($evento === 'ping') fine(200, 'OK: collegamento con GitHub riuscito.');
     if ($evento !== 'push') fine(200, "Evento $evento ignorato.");
     if (strpos($_SERVER['CONTENT_TYPE'] ?? '', 'application/x-www-form-urlencoded') === 0) {
@@ -140,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // --- Chiamata a mano ---
-if (!hash_equals($CHIAVE, (string) ($_GET['chiave'] ?? ''))) fine(403, 'Accesso negato.');
+if (!hash_equals($CHIAVE, (string) ($_GET['chiave'] ?? ''))) fine(403, 'Accesso negato. (metodo ' . ($metodo ?: '?') . ', evento ' . ($evento ?: 'assente') . ', corpo ' . strlen((string) $corpo) . ' byte)');
 
 if (isset($_GET['diagnosi'])) {
     echo "PHP: " . PHP_VERSION . "\n";
