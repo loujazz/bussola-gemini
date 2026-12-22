@@ -261,7 +261,7 @@
         #canvas-container.bench #map-toolbar, #canvas-container.bench #map-scalebar, #canvas-container.bench #map-credits,
         #canvas-container.bench #pan-hint, #canvas-container.bench #btn-map-view, #canvas-container.bench #dock-grid,
         #canvas-container.bench #dock-trails, #canvas-container.bench #zones-pop, #canvas-container.bench #map-upload-badge,
-        #canvas-container.bench #scale-note, #canvas-container.bench #btn-real-scale { display: none !important; }
+        #canvas-container.bench #scale-note { display: none !important; }
         #canvas-container.bench #compass-status { top: 12px; }
         .benched-hidden { display: none !important; }
         #bench-caption { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 24px); box-shadow: var(--sh-2); }
@@ -447,7 +447,7 @@
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="dock-tip">Punti dei componenti</span>
                         </label>
                         <label class="dock-btn" aria-label="Coperchio a specchio">
-                            <input type="checkbox" id="toggle-mirror" checked onchange="toggleMirror(this.checked)" class="sr-only">
+                            <input type="checkbox" id="toggle-mirror" onchange="toggleMirror(this.checked)" class="sr-only">
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 10h16"/><path d="m8 6 3-1.5"/></svg><span class="dock-tip">Coperchio a specchio</span>
                         </label>
                     </div>
@@ -465,7 +465,7 @@
                     <div class="dock-pop-h"><label for="slider-scale">Scala bussola</label><span id="lbl-scale" class="font-mono">1.15x</span></div>
                     <input type="range" id="slider-scale" min="0.3" max="2.0" step="0.01" value="1.15" oninput="changeCompassScale(this.value)" class="w-full">
                     <p id="scale-note" class="hidden text-[11px] text-muted mt-1 leading-snug"></p>
-                    <button type="button" id="btn-real-scale" onclick="setRealScale()" class="hidden btn btn-primary w-full justify-center mt-2 !min-h-[34px] !text-[12px]">Riporta in scala reale</button>
+                    <button type="button" id="btn-real-scale" onclick="resetCompassScale()" class="hidden btn btn-primary w-full justify-center mt-2 !min-h-[34px] !text-[12px]">Riporta in scala reale</button>
                 </div>
 
                 <!-- Sul terreno: torna alla scheda da cui si è arrivati -->
@@ -1512,8 +1512,8 @@
             9: BENCH_CAPSULE, 13: BENCH_CAPSULE, 15: BENCH_LID, 16: BENCH_LID, 17: BENCH_LID };
 
         function benchPose() {
-            const phone = window.innerWidth < 640;
-            return { x: 500, y: phone ? 640 : 690, scale: phone ? 1.0 : 1.15 };
+            const phone = window.innerWidth < 640, mirror = document.getElementById('toggle-mirror').checked;
+            return { x: 500, y: mirror ? (phone ? 640 : 690) : 500, scale: phone ? 1.0 : 1.15 };
         }
 
         function setBenchPose() {
@@ -1533,7 +1533,6 @@
             benchSaved = {
                 body: bodyRotation, x: compassX, y: compassY, scale: compassScale,
                 hotspots: document.getElementById('toggle-hotspots').checked,
-                mirror: document.getElementById('toggle-mirror').checked,
                 viewBox: cartographySvg.getAttribute('viewBox')
             };
             document.getElementById('canvas-container').classList.add('bench');
@@ -1544,8 +1543,8 @@
             document.getElementById('bench-sheet').style.display = '';
             cartographySvg.appendChild(document.getElementById('bench-dim'));   // sopra la bussola
             setBenchPose();
+            updateScaleControls();
             toggleHotspots(true);
-            toggleMirror(true);
             cartographySvg.setAttribute('viewBox', '0 0 1000 1000');
             applyRotations();
             updateCachedCTM();
@@ -1567,7 +1566,6 @@
             const sl = document.getElementById('slider-scale');
             if (sl) sl.value = sv.scale;
             toggleHotspots(sv.hotspots);
-            toggleMirror(sv.mirror);
             cartographySvg.setAttribute('viewBox', sv.viewBox || '0 0 1000 1000');
             if (currentMapPack) applyMapView(); else updateCachedCTM();
             applyRotations();
@@ -1599,6 +1597,7 @@
             const part = compassParts.find(p => p.id === id);
             const hs = document.getElementById(`hotspot-${id}`);
             if (!part || !hs || id === 1) { clearBenchFocus(animate); return; }   // la base è tutta la bussola
+            if ([15, 16, 17].includes(id) && !document.getElementById('toggle-mirror').checked) toggleMirror(true);
             const f = BENCH_FOCUS[id] || { c: [+hs.getAttribute('cx'), +hs.getAttribute('cy')], r: 62, z: 2.4 };
             const [gx, gy] = benchPoint(f.c[0], f.c[1]);
             const r = f.r * compassScale, w = 1000 / f.z;
@@ -1671,6 +1670,9 @@
                 // Bussola tenuta in mano: corpo in avanti, senza coperchio né punti dei componenti
                 bodyRotation = 0;
                 compassScale = 1.15;
+                document.getElementById('slider-scale').value = 1.15;
+                document.getElementById('lbl-scale').textContent = '1.15x';
+                updateScaleControls();
                 compassX = 500; compassY = 610;
                 toggleHotspots(false);
                 toggleMirror(false);
@@ -1740,6 +1742,9 @@
             const sv = fieldSaved;
             cartographySvg.setAttribute('viewBox', sv.viewBox || '0 0 1000 1000');
             bodyRotation = sv.body; compassX = sv.x; compassY = sv.y; compassScale = sv.scale;
+            document.getElementById('slider-scale').value = sv.scale;
+            document.getElementById('lbl-scale').textContent = `${sv.scale.toFixed(2)}x`;
+            updateScaleControls();
             lastBodyRot = bodyRotation;
             toggleHotspots(sv.hotspots);
             toggleMirror(sv.mirror);
@@ -2593,6 +2598,8 @@
         }
 
         function toggleMirror(visible) {
+            const box = document.getElementById('toggle-mirror');
+            if (box && !fieldMode) box.checked = visible;
             const lid = document.getElementById('lid-group');
             if (lid) {
                 lid.style.display = visible ? 'block' : 'none';
@@ -2603,6 +2610,8 @@
                 const el = document.getElementById(id);
                 if (el) el.style.display = (visible && hotspotsVisible) ? 'block' : 'none';
             });
+            // sul banco la bussola si sposta per far posto allo specchio
+            if (typeof benchMode !== 'undefined' && benchMode && benchFocusId === null) { compassY = benchPose().y; applyRotations(); updateCompassPosition(); }
         }
 
         // CONTROLLI DI SCALA E TRASPARENZA
@@ -2622,18 +2631,39 @@
             const note = document.getElementById('scale-note');
             const btn = document.getElementById('btn-real-scale');
             if (lbl) lbl.textContent = `${compassScale.toFixed(2)}x`;
-            if (typeof currentMapPack !== 'undefined' && currentMapPack && note) {
-                const inScale = Math.abs(compassScale - realCompassScale(currentMapPack)) < 0.015;
-                note.innerHTML = inScale
+            updateScaleControls();
+            updateCompassPosition();
+        }
+
+        // Dimensione predefinita: in scala reale sulla carta, altrimenti quella di partenza
+        function scaleOnMap() {
+            return typeof currentMapPack !== 'undefined' && currentMapPack && !(typeof benchMode !== 'undefined' && benchMode) && !(typeof fieldMode !== 'undefined' && fieldMode);
+        }
+        function defaultCompassScale() {
+            if (typeof benchMode !== 'undefined' && benchMode) return benchPose().scale;
+            if (scaleOnMap()) return realCompassScale(currentMapPack);
+            return 1.15;
+        }
+        function updateScaleControls() {
+            const note = document.getElementById('scale-note'), btn = document.getElementById('btn-real-scale');
+            if (!note || !btn) return;
+            const isDefault = Math.abs(compassScale - defaultCompassScale()) < 0.015;
+            if (scaleOnMap()) {
+                note.innerHTML = isDefault
                     ? '<span class="font-semibold text-forest">In scala reale</span> con la carta: base lunga circa 3 quadrati, come una bussola di 11 cm su una carta 1:25.000.'
                     : '<span class="font-semibold text-accent">Fuori scala</span> rispetto alla carta.';
                 note.classList.remove('hidden');
-                btn.classList.toggle('hidden', inScale);
-            } else if (note) {
+                btn.textContent = 'Riporta in scala reale';
+            } else {
                 note.classList.add('hidden');
-                btn.classList.add('hidden');
+                btn.textContent = 'Dimensione predefinita';
             }
-            updateCompassPosition();
+            btn.classList.toggle('hidden', isDefault);
+        }
+        function resetCompassScale() {
+            const sc = defaultCompassScale();
+            document.getElementById('slider-scale').value = sc;
+            changeCompassScale(sc);
         }
 
         function snapToPoint(point) {
