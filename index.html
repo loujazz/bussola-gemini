@@ -359,6 +359,10 @@
                             <input type="checkbox" id="toggle-grid" checked disabled onchange="toggleGrid(this.checked)" class="sr-only">
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="dock-tip">Reticolo 1 km</span>
                         </label>
+                        <label class="dock-btn" aria-label="Sentieri">
+                            <input type="checkbox" id="toggle-trails" checked disabled onchange="toggleTrails(this.checked)" class="sr-only">
+                            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" stroke-dasharray="3 2.5"/></svg><span class="dock-tip">Sentieri</span>
+                        </label>
                         <label class="dock-btn" aria-label="Punti dei componenti">
                             <input type="checkbox" id="toggle-hotspots" checked onchange="toggleHotspots(this.checked)" class="sr-only">
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="dock-tip">Punti dei componenti</span>
@@ -419,6 +423,8 @@
                         <image id="custom-map-image" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid slice" style="display:none" href=""/>
                         <!-- Reticolo chilometrico (disegnato dall'app in base alla scala della carta) -->
                         <g id="km-grid" style="display:none" pointer-events="none"></g>
+                        <!-- Sentieri da OpenStreetMap, disegnati dall'app sopra la carta -->
+                        <g id="trails-layer" style="display:none" pointer-events="none"></g>
 
                         <g id="map-drawn-content">
                         <!-- Meridiani Verticali (Reticolo Blu di orientamento carta) -->
@@ -854,6 +860,25 @@
                         sulle carte di Monte Baldo e Monte Cusna i quadrati blu hanno 1 km di lato e le righe verticali puntano al Nord.
                         Sulle carte topografiche in scala 1:25.000 il reticolato chilometrico ha di solito quadrati di 1 km di lato, cioè 4 cm sulla carta.
                     </p>
+                    <div id="trails-legend" class="hidden px-1">
+                        <div class="text-[11px] font-semibold tracking-wide uppercase text-muted mb-2">Sentieri sulla carta</div>
+                        <div class="grid gap-1.5 text-[12px] text-ink">
+                            <div class="flex items-center gap-2.5">
+                                <svg width="42" height="12" aria-hidden="true"><line x1="2" y1="6" x2="40" y2="6" stroke="#fff" stroke-width="5"/><line x1="2" y1="6" x2="40" y2="6" stroke="#D0201A" stroke-width="2.6" stroke-dasharray="7 3.5"/></svg>
+                                Sentiero segnato (CAI/SAT)
+                                <span class="inline-flex items-center px-1.5 rounded border border-[#D0201A] text-[#B3221C] text-[10px] font-bold leading-[14px]">651</span> numero
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <svg width="42" height="12" aria-hidden="true"><line x1="2" y1="6" x2="40" y2="6" stroke="#1F2A2E" stroke-width="1.5" stroke-dasharray="3.5 2.5"/></svg>
+                                Altro sentiero
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <svg width="42" height="12" aria-hidden="true"><line x1="2" y1="6" x2="40" y2="6" stroke="#7A4E25" stroke-width="1.6" stroke-dasharray="8 3"/></svg>
+                                Carrareccia / strada sterrata
+                            </div>
+                        </div>
+                        <p id="trails-note" class="text-[11px] text-muted mt-2 leading-snug">Dati © OpenStreetMap: possono essere incompleti; sul terreno fa fede la segnaletica.</p>
+                    </div>
                 </div>
             </section>
 
@@ -2149,7 +2174,7 @@
         // DISPOSITIVO DI INTERAZIONE MULTI-ZONE (Trascinamento / Rotazione Ghiera / Rotazione Specchio)
         function setupInteractiveControls() {
             updateCachedCTM();
-            window.addEventListener('resize', () => { updateCachedCTM(); updateScaleBar(); });
+            window.addEventListener('resize', () => { updateCachedCTM(); updateScaleBar(); scaleTrailLabels(); });
 
             cartographySvg.addEventListener('mousedown', onDragStart);
             window.addEventListener('mousemove', onDragMove);
@@ -2549,12 +2574,12 @@
         // Proiezione di Mercatore: meridiani verticali e paralleli orizzontali, Nord in alto.
         const MAP_PACKS = {
             baldo: {
-                name: 'Monte Baldo', file: 'maps/monte-baldo.webp', widthKm: 9.99,
+                name: 'Monte Baldo', file: 'maps/monte-baldo.webp', trails: 'maps/sentieri-baldo.json', widthKm: 9.99,
                 bounds: { north: 45.85335, south: 45.76361, west: 10.82103, east: 10.94977 },
                 credits: '© OpenStreetMap · SRTM · stile © OpenTopoMap (CC BY-SA)', creditsShort: '© OpenStreetMap · OpenTopoMap'
             },
             cusna: {
-                name: 'Monte Cusna', file: 'maps/monte-cusna.webp', widthKm: 10.262,
+                name: 'Monte Cusna', file: 'maps/monte-cusna.webp', trails: 'maps/sentieri-cusna.json', widthKm: 10.262,
                 bounds: { north: 44.31808, south: 44.22589, west: 10.35163, east: 10.48037 },
                 credits: '© OpenStreetMap · SRTM · stile © OpenTopoMap (CC BY-SA)', creditsShort: '© OpenStreetMap · OpenTopoMap'
             }
@@ -2581,7 +2606,7 @@
             mapView.cx = Math.max(size / 2, Math.min(1000 - size / 2, mapView.cx));
             mapView.cy = Math.max(size / 2, Math.min(1000 - size / 2, mapView.cy));
             cartographySvg.setAttribute('viewBox', `${mapView.cx - size / 2} ${mapView.cy - size / 2} ${size} ${size}`);
-            if (!opts.keepCTM) { updateCachedCTM(); updateScaleBar(); }
+            if (!opts.keepCTM) { updateCachedCTM(); updateScaleBar(); scaleTrailLabels(); }
             if (!opts.panOnly) scaleMapMarkers();
             const btn = document.getElementById('btn-map-view');
             const whole = mapView.zoom === 1;
@@ -2636,6 +2661,7 @@
             applyMapView();
             if (!panHintShown) document.getElementById('pan-hint').classList.remove('hidden');
             drawMapGrid(pack);
+            loadTrails(pack);
             const cr = document.getElementById('map-credits');
             cr.innerHTML = `<span class="credits-full">${pack.credits}</span><span class="credits-short">${pack.creditsShort}</span>`;
             cr.classList.remove('hidden');
@@ -2659,6 +2685,7 @@
             currentMapPack = null;
             document.getElementById('km-grid').style.display = 'none';
             document.getElementById('toggle-grid').disabled = true;
+            clearTrails();
             document.getElementById('map-credits').classList.add('hidden');
             document.getElementById('pan-hint').classList.add('hidden');
             // Senza scala nota: vista intera e bussola alla dimensione di sempre
@@ -2672,6 +2699,74 @@
 
         function toggleGrid(visible) {
             if (currentMapPack) document.getElementById('km-grid').style.display = visible ? '' : 'none';
+        }
+
+        // ---------------------------------------------------------------
+        // SENTIERI: file compatto generato da tools/build_trails.py
+        // { c: sentieri segnati, p: altri sentieri, t: carrarecce, l: [x, y, numero] } in coordinate della carta
+        // ---------------------------------------------------------------
+        const trailsCache = {};
+
+        async function loadTrails(pack) {
+            const layer = document.getElementById('trails-layer');
+            const box = document.getElementById('toggle-trails');
+            layer.innerHTML = '';
+            layer.style.display = 'none';
+            if (!pack.trails) return;
+            try {
+                if (!trailsCache[pack.trails]) {
+                    const res = await fetch(pack.trails);
+                    if (!res.ok) throw new Error(res.status);
+                    trailsCache[pack.trails] = await res.json();
+                }
+            } catch (err) {
+                console.warn('Sentieri non disponibili', err);
+                return;
+            }
+            if (currentMapPack !== pack) return;     // nel frattempo è stata scelta un'altra carta
+            drawTrails(trailsCache[pack.trails]);
+            box.disabled = false;
+            layer.style.display = box.checked ? '' : 'none';
+            document.getElementById('trails-legend').classList.remove('hidden');
+        }
+
+        function drawTrails(data) {
+            const line = (d, attrs) => `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" ${attrs}/>`;
+            const t = data.t.join(''), p = data.p.join(''), c = data.c.join('');
+            const labels = data.l.map(([x, y, ref]) => {
+                const w = 9 + ref.length * 6.6;
+                return `<g data-x="${x}" data-y="${y}"><rect x="${-w / 2}" y="-8" width="${w}" height="16" rx="3" fill="#FFFFFF" stroke="#D0201A" stroke-width="1.4"/>` +
+                       `<text x="0" y="3.8" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#B3221C">${ref}</text></g>`;
+            }).join('');
+            document.getElementById('trails-layer').innerHTML =
+                line(t, 'stroke="#FFFDF8" stroke-width="3.4" stroke-opacity=".55"') +
+                line(t, 'stroke="#7A4E25" stroke-width="1.6" stroke-dasharray="8 3"') +
+                line(p, 'stroke="#FFFDF8" stroke-width="3.2" stroke-opacity=".55"') +
+                line(p, 'stroke="#1F2A2E" stroke-width="1.5" stroke-dasharray="3.5 2.5"') +
+                line(c, 'stroke="#FFFFFF" stroke-width="5" stroke-opacity=".85"') +
+                line(c, 'stroke="#D0201A" stroke-width="2.6" stroke-dasharray="7 3.5"') +
+                `<g id="trail-labels">${labels}</g>`;
+            scaleTrailLabels();
+        }
+
+        // Le etichette con il numero restano della stessa grandezza sullo schermo
+        function scaleTrailLabels() {
+            const labels = document.querySelectorAll('#trail-labels > g');
+            if (!labels.length || !cachedCTM || !cachedCTM.a) return;
+            const k = 1 / cachedCTM.a;
+            labels.forEach(g => g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${k.toFixed(4)})`));
+        }
+
+        function toggleTrails(visible) {
+            if (currentMapPack) document.getElementById('trails-layer').style.display = visible ? '' : 'none';
+        }
+
+        function clearTrails() {
+            const layer = document.getElementById('trails-layer');
+            layer.innerHTML = '';
+            layer.style.display = 'none';
+            document.getElementById('toggle-trails').disabled = true;
+            document.getElementById('trails-legend').classList.add('hidden');
         }
 
         // Evidenzia il pulsante della mappa attiva nel selettore
