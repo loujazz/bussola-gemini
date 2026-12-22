@@ -250,6 +250,13 @@
         #canvas-container.field-mode.is-grabbing, #canvas-container.field-mode.is-grabbing * { cursor: grabbing; }
         #canvas-container.field-mode #compass-status { top: 44px; }
         #canvas-container.field-mode.field-expert #compass-status { top: 12px; }
+        #field-back { display: none; position: absolute; left: 12px; top: 44px; z-index: 25; min-height: 34px; padding: 0 14px 0 10px; gap: 6px;
+            background: #1F2A2E; color: #FFFDF8; border-radius: 999px; font-size: 13px; font-weight: 600; box-shadow: var(--sh-2); align-items: center; }
+        #field-back:hover { background: #2C3A3F; }
+        #field-back:active { transform: scale(.97); }
+        #canvas-container.field-mode #field-back { display: inline-flex; }
+        #canvas-container.field-mode.field-expert #field-back { top: 12px; }
+        #canvas-container.field-mode:not(.field-expert) #compass-status { display: none; }   /* nel Guidato lo dice già il suggerimento al centro */
         #field-minimap { background: rgba(255,253,248,.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--sh-2); border-radius: 16px; }
 
         /* Telefono: tavolo a tutto schermo, schede in basso, colonna destra come pannello che sale */
@@ -452,6 +459,12 @@
                     <button type="button" id="btn-real-scale" onclick="setRealScale()" class="hidden btn btn-primary w-full justify-center mt-2 !min-h-[34px] !text-[12px]">Riporta in scala reale</button>
                 </div>
 
+                <!-- Sul terreno: torna alla scheda da cui si è arrivati -->
+                <button type="button" id="field-back" onclick="leaveField()" onpointerdown="event.stopPropagation()" aria-label="Torna alla carta">
+                    <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                    <span id="field-back-label">Torna alla carta</span>
+                </button>
+
                 <!-- Stato interazione (sovrapposto, non sposta il layout) -->
                 <span id="compass-status" class="chip absolute left-3 z-20 pointer-events-none" role="status" aria-live="polite">
                     <span class="dot bg-forest"></span> Pronto
@@ -653,7 +666,7 @@
                                     <line x1="-130" y1="180" x2="-115" y2="180" stroke="#475569" stroke-width="1" />
                                     <line x1="-130" y1="220" x2="-110" y2="220" stroke="#475569" stroke-width="1.5" />
                                     <text x="-105" y="223">10</text>
-                                    <text x="-65" y="-185" fill="#cbd5e1" font-size="11" font-weight="bold">SILVA 1:25k</text>
+                                    <text x="-65" y="-185" fill="#cbd5e1" font-size="11" font-weight="bold">1:25 000</text>
                                 </g>
 
                                 <g fill="#475569" font-size="9" font-family="monospace">
@@ -831,11 +844,11 @@
         <div id="sidebar-panel" class="lg:col-span-5 gap-5 flex flex-col transition-all-300">
             <div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-label="Allarga o riduci il pannello"><span></span></div>
 
-            <!-- SEZIONE ESERCIZIO SULLA CARTA (metodo Silva in 2 passi) -->
+            <!-- SEZIONE ESERCIZIO SULLA CARTA (azimut dalla carta in 2 passi) -->
             <section id="section-map-align" class="panel p-5 hidden">
                 <header class="mb-4">
                     <div class="eyebrow mb-1">Esercizio sulla carta</div>
-                    <h2 class="font-serif text-[20px] font-semibold leading-tight text-ink">Metodo Silva in due passi</h2>
+                    <h2 class="font-serif text-[20px] font-semibold leading-tight text-ink">Azimut dalla carta in due passi</h2>
                     <p class="text-[12.5px] text-muted mt-1">Segna due punti sulla mappa e ricava l'azimut della rotta.</p>
                 </header>
 
@@ -1418,7 +1431,11 @@
             selectedPartId = null;
         }
 
+        let fieldReturnTab = 'map-align';
+        const FIELD_BACK_LABELS = { 'map-align': ['Torna alla carta', 'Carta'], explore: ["Torna all'anatomia", 'Anatomia'], calc: ['Torna alla declinazione', 'Declinazione'] };
+
         function switchTab(tabId) {
+            if (tabId === 'field' && currentTab && currentTab !== 'field') fieldReturnTab = currentTab;
             currentTab = tabId;
             document.getElementById('section-explore').classList.add('hidden');
             document.getElementById('section-map-align').classList.add('hidden');
@@ -1519,6 +1536,21 @@
             updateCachedCTM();
             renderFieldPanorama();
             updateFieldExercise();
+            layoutFieldBack();
+        }
+
+        function leaveField() {
+            switchTab(fieldReturnTab || 'map-align');
+        }
+
+        // Pulsante "Torna" e stato affiancati, in alto a sinistra
+        function layoutFieldBack() {
+            const btn = document.getElementById('field-back'), status = document.getElementById('compass-status');
+            const [long, short] = FIELD_BACK_LABELS[fieldReturnTab] || FIELD_BACK_LABELS['map-align'];
+            const phone = window.innerWidth < 640;
+            document.getElementById('field-back-label').textContent = phone ? short : long;
+            btn.setAttribute('aria-label', long);
+            status.style.left = fieldMode ? (btn.offsetLeft + btn.offsetWidth + 8) + 'px' : '';
         }
 
         function exitFieldMode() {
@@ -1547,6 +1579,7 @@
             toggleMirror(sv.mirror);
             document.getElementById('interaction-tip').classList.toggle('hidden', sv.tipHidden);
             updateStatus(`<span class="dot bg-forest"></span> Pronto`);
+            layoutFieldBack();
             applyRotations();
             applyMapView();
         }
@@ -2109,7 +2142,7 @@
                     turnField((e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 5 : 1));
                 }
             });
-            window.addEventListener('resize', () => { if (fieldMode) { layoutFieldCompass(); renderFieldPanorama(); } });
+            window.addEventListener('resize', () => { if (fieldMode) { layoutFieldCompass(); renderFieldPanorama(); layoutFieldBack(); } });
         }
 
         // Sensore di orientamento del telefono (bussola reale del dispositivo)
@@ -2583,7 +2616,7 @@
             updateExerciseProgress();
         }
 
-        // AGGIORNAMENTO STATO E VALUTAZIONE ESERCIZIO (SILVA 2-STEP)
+        // AGGIORNAMENTO STATO E VALUTAZIONE ESERCIZIO (AZIMUT IN 2 PASSI)
         function updateExerciseProgress() {
             if (currentTab !== 'map-align') return;
 

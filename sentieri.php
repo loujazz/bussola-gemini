@@ -210,6 +210,9 @@ if ($cacheOk && is_file($file) && (time() - filemtime($file)) < CACHE_DAYS * 864
     reply(200, file_get_contents($file), true);
 }
 
+// pulizia: via le copie più vecchie di 30 giorni
+if ($cacheOk) foreach (glob($CACHE_DIR . '/z-*.json') ?: [] as $old) if (time() - filemtime($old) > CACHE_DAYS * 86400) @unlink($old);
+
 [$data, $problems] = fetch_trails($SERVERS, $CACHE_DIR, $query);
 if (!$data) {
     if ($lock) flock($lock, LOCK_UN);
