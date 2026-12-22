@@ -315,6 +315,14 @@
             #interaction-tip { display: none; }
         }
         .snap-flash { animation: snapFlash 0.45s ease-out; display: inline-block; }
+        /* Home: logo e titolo */
+        .home-hint { display: inline-flex; align-items: center; gap: 4px; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0;
+            color: #FFFDF8; background: #1F2A2E; border-radius: 999px; padding: 3px 9px 3px 7px; opacity: 0; transform: translateX(-4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+        #home-link:hover .home-hint, #home-link:focus-visible .home-hint { opacity: 1; transform: none; }
+        #home-link:focus-visible { outline: 2px solid #D2471C; outline-offset: 4px; border-radius: 14px; }
+        #dock-home { display: none; }
+        body.is-maximized #dock-home, body.is-maximized #dock-home + .dock-sep { display: flex; }
+        #dock-home + .dock-sep { display: none; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-paper text-ink">
@@ -322,7 +330,7 @@
     <!-- Header principale -->
     <header id="main-header" class="border-b border-line bg-[#F7F3EA]/95 backdrop-blur sticky top-0 z-50 px-4 sm:px-6 py-3 transition-all-300">
         <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3 cursor-pointer group" onclick="location.reload()" title="Home">
+            <div id="home-link" class="flex items-center gap-3 cursor-pointer group" onclick="goHome()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goHome(); }" role="button" tabindex="0" aria-label="Home: torna all'Anatomia" title="Home">
                 <!-- Marchio: rosa dei venti stilizzata -->
                 <div class="h-10 w-10 shrink-0 rounded-full bg-ink flex items-center justify-center transition-transform group-hover:rotate-12">
                     <svg viewBox="0 0 40 40" class="h-10 w-10" aria-hidden="true">
@@ -333,8 +341,9 @@
                     </svg>
                 </div>
                 <div class="leading-tight">
-                    <h1 class="font-serif text-[21px] font-semibold tracking-tight text-ink">
+                    <h1 class="font-serif text-[21px] font-semibold tracking-tight text-ink flex items-center gap-2">
                         Bussola &amp; Cartografia
+                        <span class="home-hint" aria-hidden="true"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Home</span>
                     </h1>
                     <p class="text-[12px] text-muted">Simulatore interattivo · allineamento trasparente sulla mappa</p>
                 </div>
@@ -423,6 +432,10 @@
 
                 <!-- Comandi di visualizzazione (colonna di icone a sinistra) -->
                 <div id="view-dock" class="float dock" role="toolbar" aria-label="Visualizzazione">
+                    <button type="button" class="dock-btn" id="dock-home" onclick="goHome()" aria-label="Home: torna all'Anatomia">
+                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span class="dock-tip">Home</span>
+                    </button>
+                    <div class="dock-sep"></div>
                     <button type="button" class="dock-btn" id="dock-btn-opacity" onclick="toggleDockPop('opacity')" aria-label="Base della bussola" aria-expanded="false">
                         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg><span class="dock-tip">Base: trasparente o lattiginosa</span>
                     </button>
@@ -2415,6 +2428,7 @@
             let expanded = false, drag = null;
             const set = h => sheet.style.setProperty('--sheet-h', `${h}dvh`);
             const snap = open => { expanded = open; set(open ? FULL : PEEK); if (!open) sheet.scrollTop = 0; };
+            window.collapseSheet = () => snap(false);
             handle.addEventListener('pointerdown', e => {
                 if (!mq.matches) return;
                 drag = { y: e.clientY, h: sheet.getBoundingClientRect().height, moved: false };
@@ -2548,8 +2562,22 @@
         const ICON_COLLAPSE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
         // MASSIMIZZAZIONE AREA DI LAVORO (Fullscreen dell'area cartografica)
+        // Home = Anatomia, senza ricaricare: carta, punti A/B e zone restano come sono
+        function goHome() {
+            if (isWorkspaceMaximized) toggleWorkspaceMaximize();
+            const zm = document.getElementById('zone-modal');
+            if (zm && !zm.classList.contains('hidden')) closeZoneModal();
+            if (typeof closeZonesPop === 'function') closeZonesPop();
+            closeDockPops();
+            closeDetails();
+            switchTab('explore');
+            if (window.collapseSheet) window.collapseSheet();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function toggleWorkspaceMaximize() {
             isWorkspaceMaximized = !isWorkspaceMaximized;
+            document.body.classList.toggle('is-maximized', isWorkspaceMaximized);
 
             const workspace  = document.getElementById('workspace-panel');
             const sidebar    = document.getElementById('sidebar-panel');
