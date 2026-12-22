@@ -1,6 +1,6 @@
 # Bussola & Cartografia — cose da fare
 
-Lavoro su un branch; il sito si aggiorna da GitHub con `deploy/aggiorna.php` (link a mano con la chiave):
+Lavoro su un branch; il sito si aggiorna da GitHub con il pannello `deploy/aggiorna.php?chiave=…`:
 branch di lavoro → `/cai/bussola-prova/`, `main` → `/cai/bussola/`. Il webhook non funziona dietro il proxy di Aruba.
 Netlify è scollegato dal repository.
 
@@ -26,6 +26,7 @@ Netlify è scollegato dal repository.
 
 ## Fatto
 
+- [x] Pannello di aggiornamento: pulsanti Aggiorna/Apri per prova e sito vero, novità da caricare, registro.
 - [x] Netlify scollegato; `main` allineato al branch di lavoro e al sito.
 - [x] Aggiornamento dal sito: `aggiorna.php` scarica l'app da GitHub con un link (provato sulla cartella di prova).
 - [x] Pulsante "Rimetti a posto" (corpo e ghiera a 0°, bussola al centro, dimensione predefinita):

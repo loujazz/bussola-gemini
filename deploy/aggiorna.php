@@ -7,9 +7,10 @@
  *     <?php return 'la-chiave';
  *
  * Chi lo chiama:
- *  - GitHub (webhook "push", firmato con la chiave): aggiorna la cartella del ramo cambiato.
- *  - A mano:  aggiorna.php?chiave=...&ramo=prova   (oppure ramo=sito)
+ *  - Pannello: aggiorna.php?chiave=...   (pulsanti Aggiorna / Apri per prova e sito vero)
+ *  - A mano:   aggiorna.php?chiave=...&ramo=prova   (oppure ramo=sito), risposta in testo
  *  - Diagnosi: aggiorna.php?chiave=...&diagnosi=1
+ *  - GitHub (webhook "push", firmato con la chiave), se raggiunge il sito.
  *
  * Il sito scarica lo zip del commit da GitHub e copia SOLO i file dell'app
  * (index.html, sentieri.php, maps/*.webp|json, vendor/...). Non cancella nulla
@@ -25,6 +26,7 @@ const NOMI = ['sito' => 'main', 'prova' => 'claude/explain-code-kJ4KB'];
 const MAX_ZIP = 50 * 1024 * 1024;
 const FILE_APP = '#^(index\.html|sentieri\.php|maps/[A-Za-z0-9._-]+\.(webp|json)|vendor/[A-Za-z0-9._/-]+)$#';
 
+date_default_timezone_set('Europe/Rome');
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
@@ -40,9 +42,50 @@ function base_zip() {
     return $b ? rtrim($b, '/') : 'https://codeload.github.com/' . REPO;
 }
 
+function base_api() {
+    $b = getenv('AGGIORNA_API');             // solo per le prove
+    return $b ? rtrim($b, '/') : 'https://api.github.com/repos/' . REPO;
+}
+
+// Ultimo commit di un ramo su GitHub: ['sha', 'msg', 'data'] oppure null
+function ultimo_commit($ramo) {
+    $url = base_api() . '/commits/' . $ramo;
+    $ua = 'bussola-aggiorna/1.0';
+    $testo = false;
+    if (function_exists('curl_init')) {
+        $c = curl_init($url);
+        curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 12,
+            CURLOPT_USERAGENT => $ua, CURLOPT_HTTPHEADER => ['Accept: application/vnd.github+json'], CURLOPT_FAILONERROR => true]);
+        $testo = curl_exec($c); curl_close($c);
+    } else {
+        $ctx = stream_context_create(['http' => ['timeout' => 12, 'user_agent' => $ua, 'header' => "Accept: application/vnd.github+json\r\n"]]);
+        $testo = @file_get_contents($url, false, $ctx);
+    }
+    $d = $testo ? json_decode($testo, true) : null;
+    if (!is_array($d) || !preg_match('/^[0-9a-f]{40}$/', $d['sha'] ?? '')) return null;
+    $msg = strtok((string) ($d['commit']['message'] ?? ''), "\n");
+    $t = strtotime((string) ($d['commit']['committer']['date'] ?? ''));
+    return ['sha' => $d['sha'], 'msg' => $msg, 'data' => $t ?: 0];
+}
+
+// Stato in JSON dentro un file .php che dal browser risponde 404 (letto come testo, non con include,
+// così la cache di PHP non restituisce una versione vecchia).
+const TESTA_PRIVATA = "<?php http_response_code(404); exit; ?>\n";
+function leggi_stato() {
+    $f = __DIR__ . '/aggiorna-stato.php';
+    $t = is_file($f) ? (string) @file_get_contents($f) : '';
+    $s = json_decode(substr($t, strlen(TESTA_PRIVATA)), true);
+    return is_array($s) ? $s : [];
+}
+function salva_stato($ramo, $info) {
+    $s = leggi_stato();
+    $s[$ramo] = $info;
+    @file_put_contents(__DIR__ . '/aggiorna-stato.php', TESTA_PRIVATA . json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n", LOCK_EX);
+}
+
 function registro($riga) {
     $f = __DIR__ . '/aggiorna-registro.php';
-    $testa = "<?php http_response_code(404); exit; ?>\n";
+    $testa = TESTA_PRIVATA;
     $righe = is_file($f) ? array_slice(file($f, FILE_IGNORE_NEW_LINES), 1) : [];
     $righe[] = date('Y-m-d H:i:s') . ' | ' . $riga;
     $righe = array_slice($righe, -200);
@@ -73,7 +116,7 @@ function scarica($url, $dest) {
     return '';
 }
 
-function aggiorna($ramo, $rif) {
+function aggiorna($ramo, $rif, $commit = null) {
     if (!isset(RAMI[$ramo])) return [false, "ramo $ramo non previsto: niente da fare"];
     if (!class_exists('ZipArchive')) return [false, 'manca ZipArchive in PHP'];
     $cartella = __DIR__ . '/' . RAMI[$ramo];
@@ -112,6 +155,8 @@ function aggiorna($ramo, $rif) {
     }
     $zip->close(); @unlink($tmp); flock($lock, LOCK_UN);
     $msg = RAMI[$ramo] . ": $scritti file aggiornati, $uguali già uguali" . ($errori ? ', errori su: ' . implode(', ', $errori) : '');
+    if (!$errori) salva_stato($ramo, ['sha' => $commit['sha'] ?? (preg_match('/^[0-9a-f]{40}$/', $rif) ? $rif : ''),
+        'msg' => $commit['msg'] ?? '', 'data_commit' => $commit['data'] ?? 0, 'quando' => time()]);
     return [!$errori, $msg];
 }
 
@@ -148,7 +193,8 @@ if ($metodo === 'POST' || $firma !== '' || $evento !== '') {
     $sha = $d['after'] ?? '';
     if (!isset(RAMI[$ramo])) fine(200, "Ramo $ramo non previsto: niente da fare.");
     if (!preg_match('/^[0-9a-f]{40}$/', $sha) || $sha === str_repeat('0', 40)) fine(200, 'Nessun commit da pubblicare.');
-    [$ok, $msg] = aggiorna($ramo, $sha);
+    $hc = $d['head_commit'] ?? [];
+    [$ok, $msg] = aggiorna($ramo, $sha, ['sha' => $sha, 'msg' => strtok((string) ($hc['message'] ?? ''), "\n"), 'data' => strtotime((string) ($hc['timestamp'] ?? '')) ?: 0]);
     registro("github | $ramo | " . substr($sha, 0, 7) . " | $msg");
     fine($ok ? 200 : 500, $msg);
 }
@@ -174,9 +220,132 @@ if (isset($_GET['diagnosi'])) {
     exit;
 }
 
+function aggiorna_a_mano($nome) {
+    $ramo = NOMI[$nome];
+    $c = ultimo_commit($ramo);
+    [$ok, $msg] = $c ? aggiorna($ramo, $c['sha'], $c) : aggiorna($ramo, 'refs/heads/' . $ramo);
+    registro("a mano | $ramo | " . ($c ? substr($c['sha'], 0, 7) . ' | ' : '') . $msg);
+    return [$ok, $msg];
+}
+
 $nome = (string) ($_GET['ramo'] ?? '');
-if (!isset(NOMI[$nome])) fine(400, 'Indica ramo=prova oppure ramo=sito.');
-$ramo = NOMI[$nome];
-[$ok, $msg] = aggiorna($ramo, 'refs/heads/' . $ramo);
-registro("a mano | $ramo | $msg");
-fine($ok ? 200 : 500, $msg);
+if ($nome !== '' && !isset(NOMI[$nome])) fine(400, 'Indica ramo=prova oppure ramo=sito.');
+
+if ($nome !== '' && !isset($_GET['pannello'])) {      // risposta in testo (vecchi link)
+    [$ok, $msg] = aggiorna_a_mano($nome);
+    fine($ok ? 200 : 500, $msg);
+}
+
+$base = '?chiave=' . rawurlencode($CHIAVE);
+if ($nome !== '') {                                   // pulsante del pannello: aggiorna e torna al pannello
+    [$ok, $msg] = aggiorna_a_mano($nome);
+    header('Location: ' . $base . '&esito=' . rawurlencode($msg) . '&ok=' . ($ok ? 1 : 0), true, 303);
+    exit;
+}
+
+pannello($base);
+
+function h($t) { return htmlspecialchars((string) $t, ENT_QUOTES, 'UTF-8'); }
+function quando($t) { return $t ? date('d/m/Y H:i', $t) : '—'; }
+
+function pannello($base) {
+    header('Content-Type: text/html; charset=utf-8');
+    $stato = leggi_stato();
+    $esito = isset($_GET['esito']) ? (string) $_GET['esito'] : '';
+    $esitoOk = ($_GET['ok'] ?? '1') === '1';
+    $schede = [
+        ['nome' => 'prova', 'titolo' => 'Sito di prova', 'cartella' => RAMI[NOMI['prova']], 'testo' => 'Per controllare le novità prima di pubblicarle.'],
+        ['nome' => 'sito', 'titolo' => 'Sito vero', 'cartella' => RAMI[NOMI['sito']], 'testo' => 'Quello che vedono tutti.'],
+    ];
+    $f = __DIR__ . '/aggiorna-registro.php';
+    $reg = [];
+    foreach (is_file($f) ? array_reverse(array_slice(array_slice(file($f, FILE_IGNORE_NEW_LINES), 1), -8)) : [] as $r) {
+        $c = explode(' | ', $r);
+        $t = strtotime($c[0] ?? '');
+        $chi = array_search($c[2] ?? '', NOMI, true);
+        $testo = preg_replace('#^[a-z-]+: #', '', (string) end($c));
+        $reg[] = ($t ? date('d/m H:i', $t) : ($c[0] ?? '')) . ' · ' . ($chi === 'sito' ? 'sito vero' : ($chi ?: ($c[2] ?? ''))) . ' · ' . $testo;
+    }
+    ?><!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bussola">
+<meta name="theme-color" content="#F4EFE4">
+<title>Bussola · Pannello</title>
+<style>
+  :root { --ink:#1F2A2E; --muted:#6A6F66; --paper:#F4EFE4; --card:#FFFDF8; --line:#E4DCCB; --accent:#D2471C; --forest:#2E6B4F; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:max(20px, env(safe-area-inset-top)) 16px 32px; }
+  h1 { font:600 26px/1.2 Georgia, "Times New Roman", serif; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 18px; }
+  .esito { border-radius:14px; padding:12px 14px; margin:0 0 16px; font-size:15px; }
+  .esito.ok { background:#E3EFE7; color:#1E4D37; } .esito.ko { background:#F8E1D8; color:#8A2A0C; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin:0 0 14px; box-shadow:0 1px 2px rgba(31,42,46,.06); }
+  .riga { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  h2 { font-size:18px; margin:0; }
+  .cart { color:var(--muted); font:13px ui-monospace, Menlo, monospace; }
+  .badge { font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+  .b-ok { background:#E3EFE7; color:var(--forest); } .b-new { background:#FBE3D9; color:var(--accent); } .b-nd { background:#EEE9DE; color:var(--muted); }
+  .info { font-size:14px; color:var(--muted); margin:10px 0 14px; }
+  .info b { color:var(--ink); font-weight:600; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; border-radius:14px; font-weight:600; font-size:15.5px; text-decoration:none; }
+  .btn-pri { background:var(--ink); color:#FAF7F0; } .btn-sec { background:#EFE8DA; color:var(--ink); }
+  .btn:active { transform:scale(.98); }
+  .btn.busy { opacity:.6; pointer-events:none; }
+  h3 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:22px 4px 8px; font-weight:600; }
+  .reg { font-size:13.5px; line-height:1.5; color:var(--muted); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .reg div + div { border-top:1px solid var(--line); margin-top:6px; padding-top:6px; }
+  .piede { text-align:center; margin-top:18px; font-size:13.5px; }
+  .piede a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bussola &amp; Cartografia</h1>
+  <p class="sub">Pannello di aggiornamento · salva questa pagina nei preferiti</p>
+<?php if ($esito !== ''): ?>
+  <div class="esito <?= $esitoOk ? 'ok' : 'ko' ?>"><?= $esitoOk ? 'Fatto · ' : 'Problema · ' ?><?= h(preg_replace(['#^bussola-prova: #', '#^bussola: #'], ['sito di prova: ', 'sito vero: '], $esito)) ?></div>
+<?php endif; ?>
+<?php foreach ($schede as $sc):
+    $ramo = NOMI[$sc['nome']];
+    $gh = ultimo_commit($ramo);
+    $st = $stato[$ramo] ?? null;
+    if (!$gh || !$st || empty($st['sha'])) { $badge = ['b-nd', $gh ? 'Da aggiornare una prima volta' : 'Confronto non disponibile']; }
+    elseif ($gh['sha'] === $st['sha']) { $badge = ['b-ok', 'Aggiornato']; }
+    else { $badge = ['b-new', 'Novità da caricare']; }
+?>
+  <section class="card">
+    <div class="riga">
+      <div><h2><?= h($sc['titolo']) ?></h2><div class="cart">/cai/<?= h($sc['cartella']) ?>/</div></div>
+      <span class="badge <?= $badge[0] ?>"><?= h($badge[1]) ?></span>
+    </div>
+    <div class="info">
+      <?= h($sc['testo']) ?><br>
+      Sul sito: <b><?= $st && $st['msg'] !== '' ? h($st['msg']) : '—' ?></b><?= $st ? ' · aggiornato il ' . quando($st['quando']) : '' ?><br>
+      Su GitHub: <b><?= $gh ? h($gh['msg']) : '—' ?></b><?= $gh ? ' · ' . quando($gh['data']) : '' ?>
+    </div>
+    <div class="btns">
+      <a class="btn btn-pri js-agg" href="<?= h($base . '&ramo=' . $sc['nome'] . '&pannello=1') ?>">Aggiorna</a>
+      <a class="btn btn-sec" href="<?= h($sc['cartella']) ?>/" target="_blank" rel="noopener noreferrer">Apri ↗</a>
+    </div>
+  </section>
+<?php endforeach; ?>
+  <h3>Ultimi aggiornamenti</h3>
+  <div class="reg"><?= $reg ? '<div>' . implode('</div><div>', array_map('h', $reg)) . '</div>' : 'Nessuno ancora.' ?></div>
+  <p class="piede"><a href="<?= h($base . '&diagnosi=1') ?>">Diagnosi</a></p>
+</main>
+<script>
+  document.querySelectorAll('.js-agg').forEach(a => a.addEventListener('click', () => { a.classList.add('busy'); a.textContent = 'Aggiorno…'; }));
+</script>
+</body>
+</html>
+<?php
+    exit;
+}
