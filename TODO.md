@@ -2,7 +2,7 @@
 
 Lavoro su un branch; il sito si aggiorna da GitHub con `deploy/aggiorna.php` (link a mano con la chiave):
 branch di lavoro → `/cai/bussola-prova/`, `main` → `/cai/bussola/`. Il webhook non funziona dietro il proxy di Aruba.
-Non pubblicare su `main` finché Netlify è collegato al repository (consuma crediti).
+Netlify è scollegato dal repository.
 
 ## 1. Da sistemare
 
@@ -16,9 +16,6 @@ Non pubblicare su `main` finché Netlify è collegato al repository (consuma cre
       con un file di stile già pronto nello zip; caricare i font dal sito stesso.
 - [ ] **App installabile e funzionante senza rete** (Home del telefono, offline con carte e zone salvate).
       Dopo il punto sopra.
-- [ ] **Sito vero aggiornato da GitHub.** Staccare Netlify (app.netlify.com → sito → Site configuration →
-      Build & deploy → Continuous deployment → Manage repository → Unlink), poi portare il branch di
-      lavoro su `main` e aprire il link "Sito vero" di `aggiorna.php`.
 
 ## 3. Nuovi contenuti didattici
 
@@ -29,6 +26,7 @@ Non pubblicare su `main` finché Netlify è collegato al repository (consuma cre
 
 ## Fatto
 
+- [x] Netlify scollegato; `main` allineato al branch di lavoro e al sito.
 - [x] Aggiornamento dal sito: `aggiorna.php` scarica l'app da GitHub con un link (provato sulla cartella di prova).
 - [x] Pulsante "Rimetti a posto" (corpo e ghiera a 0°, bussola al centro, dimensione predefinita):
       icona nella colonna su computer e pulsante nel riquadro "Angoli della bussola".
