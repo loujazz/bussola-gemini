@@ -16,9 +16,9 @@ Non pubblicare su `main` finché Netlify è collegato al repository (consuma cre
 - [ ] **App installabile e funzionante senza rete** (Home del telefono, offline con carte e zone salvate).
       Dopo il punto sopra.
 - [ ] **Aggiornamento automatico dal sito** (`deploy/aggiorna.php`, scritto; l'FTP di Aruba resta chiuso):
-  1. Caricare in `/cai/` `aggiorna.php` e `aggiorna-chiave.php` (quest'ultimo non è nel repository).
+  1. ✓ Caricare in `/cai/` `aggiorna.php` e `aggiorna-chiave.php` (quest'ultimo non è nel repository).
   2. Diagnosi: `https://luigiparisi.com/cai/aggiorna.php?chiave=…&diagnosi=1`.
-  3. Webhook su GitHub (Settings → Webhooks) con indirizzo e chiave; cancellare i vecchi segreti FTP.
+  3. ✓ Webhook su GitHub (Settings → Webhooks) con indirizzo e chiave; cancellare i vecchi segreti FTP.
   4. Prova sul branch di lavoro → `bussola-prova/`; poi portare il branch su `main` → `bussola/`.
   5. Staccare Netlify (Unlink) prima di aggiornare `main`.
 
