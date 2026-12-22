@@ -1,0 +1,70 @@
+# Pubblica l'app sul sito via FTP, al posto dello zip caricato con FileZilla.
+#
+#   branch di lavoro  ->  cartella di prova  (variabile FTP_DIR_PROVA)
+#   main              ->  sito vero          (variabile FTP_DIR)
+#
+# Da impostare su GitHub: Settings > Secrets and variables > Actions
+#   Secrets:   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+#   Variables: FTP_DIR_PROVA, FTP_DIR  (percorso come in FileZilla, es. /public_html/cai/bussola/)
+#              FTP_PROTOCOL  (facoltativa: ftps se vuota; mettere ftp se il server non supporta la cifratura)
+#              FTP_SECURITY  (facoltativa: strict se vuota; loose solo se il certificato del server dà errore)
+#
+# Vengono caricati solo i file dell'app. Sul server la cartella cache-sentieri/ non viene toccata.
+
+name: Pubblica sul sito
+
+on:
+  push:
+    branches: [main, claude/explain-code-kJ4KB]
+    paths-ignore: ['TODO.md', 'tools/**']
+  workflow_dispatch:
+
+concurrency:
+  group: pubblica-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepara i file dell'app
+        run: |
+          mkdir -p pubblica/maps
+          cp index.html sentieri.php pubblica/
+          cp maps/*.webp maps/*.json pubblica/maps/
+          cp -r vendor pubblica/
+          find pubblica -type f | sort
+
+      - name: Scegli la cartella sul sito
+        id: dest
+        env:
+          DIR_SITO: ${{ vars.FTP_DIR }}
+          DIR_PROVA: ${{ vars.FTP_DIR_PROVA }}
+          HAS_SERVER: ${{ secrets.FTP_SERVER != '' }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "main" ]; then d="$DIR_SITO"; else d="$DIR_PROVA"; fi
+          if [ "$HAS_SERVER" != "true" ] || [ -z "$d" ]; then
+            echo "::notice::Mancano i segreti FTP o la cartella di destinazione: niente da pubblicare."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          case "$d" in */) ;; *) d="$d/" ;; esac
+          echo "Pubblico in: $d"
+          echo "dir=$d" >> "$GITHUB_OUTPUT"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Carica via FTP
+        if: steps.dest.outputs.ok == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          security: ${{ vars.FTP_SECURITY || 'strict' }}
+          local-dir: ./pubblica/
+          server-dir: ${{ steps.dest.outputs.dir }}
+          exclude: |
+            **/cache-sentieri/**
