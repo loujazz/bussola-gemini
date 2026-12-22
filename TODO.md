@@ -27,6 +27,9 @@ Non pubblicare su `main` finché Netlify è collegato al repository (consuma cre
 
 ## Fatto
 
+- [x] Pulsante "Rimetti a posto" (corpo e ghiera a 0°, bussola al centro, dimensione predefinita):
+      icona nella colonna su computer e pulsante nel riquadro "Angoli della bussola".
+- [x] Icone sul tavolo sempre dentro lo schermo anche sui telefoni stretti (320–380 px).
 - [x] Pulizia: tolta la vecchia carta disegnata (Doganaccia, Croce Arcana) e le funzioni mai usate
       (compresa quella del vecchio pulsante Reset, sparito da tempo dall'interfaccia).
 - [x] Tolti dal repository i due file dei sentieri da 7 MB (restano nella storia di git;

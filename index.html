@@ -115,7 +115,7 @@
         .dock-btn:hover .dock-tip { opacity: 1; }
         .dock-pop { position: absolute; left: 64px; z-index: 21; width: 232px; padding: 12px 14px 12px; }
         .dock-pop-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; font-weight: 600; color: #1F2A2E; margin-bottom: 6px; }
-        #canvas-container.field-mode #view-toggles { display: none; }
+        #canvas-container.field-mode #view-toggles, #canvas-container.field-mode #dock-reset, body.field-on #angles-reset { display: none; }
         .dock-btn:has(input:disabled), .dock-btn:disabled { opacity: .35; cursor: not-allowed; }
         .dock-btn:has(input:disabled):hover, .dock-btn:disabled:hover { background: transparent; }
         .dock-btn.is-on { background: #1F2A2E; color: #FAF7F0; }
@@ -305,7 +305,10 @@
             #pan-hint { display: none !important; }
             #map-credits .credits-full { display: none; }
             #map-credits .credits-short { display: inline; }
-            .dock { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); flex-direction: row; }
+            .dock { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); flex-direction: row; max-width: calc(100% - 16px); }
+            .dock .dock-btn { width: 40px; flex: none; }
+            .dock .dock-sep { margin: 6px 2px; }
+            #dock-reset { display: none; }   /* sul telefono: "Rimetti a posto" nel riquadro degli angoli */
             .dock-sep { width: 1px; height: auto; margin: 6px 4px; }
             .dock-tip { display: none; }
             .dock-pop { left: 50%; transform: translateX(-50%); bottom: 70px; top: auto !important; }
@@ -314,6 +317,11 @@
             #canvas-container.field-mode .dock-pop { left: 64px; transform: none; bottom: auto; }
             #interaction-tip { display: none; }
         }
+        @media (max-width: 380px) {   /* telefoni stretti: icone un po' più piccole, così stanno tutte */
+            .dock .dock-btn { width: 35px; height: 40px; }
+            .dock { padding-left: 4px; padding-right: 4px; }
+        }
+        @media (max-width: 340px) { .dock .dock-btn { width: 31px; } .dock .dock-sep { margin: 6px 1px; } }
         .snap-flash { animation: snapFlash 0.45s ease-out; display: inline-block; }
         /* Home: logo e titolo */
         .home-hint { display: inline-flex; align-items: center; gap: 4px; font-family: Inter, system-ui, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0;
@@ -441,6 +449,9 @@
                     </button>
                     <button type="button" class="dock-btn" id="dock-btn-scale" onclick="toggleDockPop('scale')" aria-label="Scala bussola" aria-expanded="false">
                         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg><span class="dock-tip">Scala bussola</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="dock-reset" onclick="resetCompass()" aria-label="Rimetti la bussola a posto">
+                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l2.5 2.5"/></svg><span class="dock-tip">Rimetti a posto: dritta, al centro, dimensione predefinita</span>
                     </button>
                     <div id="view-toggles" class="dock-group">
                         <div class="dock-sep"></div>
@@ -1095,9 +1106,15 @@
 
             <!-- REGOLAZIONE ANGOLI (sempre visibile) -->
             <section class="panel p-5">
-                <header class="mb-3">
-                    <div class="eyebrow mb-1">Regolazione fine</div>
-                    <h2 class="font-serif text-[20px] font-semibold leading-tight text-ink">Angoli della bussola</h2>
+                <header class="mb-3 flex items-end justify-between gap-3">
+                    <div>
+                        <div class="eyebrow mb-1">Regolazione fine</div>
+                        <h2 class="font-serif text-[20px] font-semibold leading-tight text-ink">Angoli della bussola</h2>
+                    </div>
+                    <button type="button" id="angles-reset" onclick="resetCompass()" class="btn btn-ghost !min-h-[34px] !px-3 !text-[12.5px] shrink-0" title="Corpo e ghiera a 0°, bussola al centro e alla dimensione predefinita">
+                        <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                        Rimetti a posto
+                    </button>
                 </header>
                 <div class="space-y-4">
                     <div id="row-body-rot">
@@ -1389,6 +1406,7 @@
         function switchTab(tabId) {
             if (tabId === 'field' && currentTab && currentTab !== 'field') fieldReturnTab = currentTab;
             currentTab = tabId;
+            document.body.classList.toggle('field-on', tabId === 'field');
             document.getElementById('section-explore').classList.add('hidden');
             document.getElementById('section-map-align').classList.add('hidden');
             document.getElementById('section-calc').classList.add('hidden');
@@ -2465,6 +2483,23 @@
         const ICON_COLLAPSE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
         // MASSIMIZZAZIONE AREA DI LAVORO (Fullscreen dell'area cartografica)
+        // Rimetti a posto: corpo e ghiera a 0°, bussola al centro di quello che si vede, dimensione predefinita
+        function resetCompass() {
+            if (fieldMode) return;
+            if (benchMode) clearBenchFocus(false);
+            bodyRotation = 0; lastBodyRot = 0;
+            bezelRotation = 0;
+            if (benchMode) { const pose = benchPose(); compassX = pose.x; compassY = pose.y; }
+            else if (currentMapPack) { compassX = mapView.cx; compassY = mapView.cy; }
+            else { compassX = 500; compassY = 640; }
+            resetCompassScale();
+            applyRotations();
+            updateCompassPosition();
+            if (currentTab === 'map-align') updateExerciseProgress();
+            closeDockPops();
+            updateStatus(`<span class="dot bg-forest"></span> Bussola rimessa a posto`);
+        }
+
         // Home = Anatomia, senza ricaricare: carta, punti A/B e zone restano come sono
         function goHome() {
             if (isWorkspaceMaximized) toggleWorkspaceMaximize();
