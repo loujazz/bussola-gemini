@@ -24,6 +24,7 @@ Tailwind) e `sw.js` (copia per l'uso senza rete, con la nuova versione che fa co
 
 ## Fatto
 
+- [x] **Freccia di direzione:** disegnata sulla base (componente 18 in Anatomia e nel quiz); sulla carta lampeggia se la bussola è girata di 180°; sul terreno una linea la collega all'orizzonte e un'etichetta dice dove punta (nascosta nel livello Esperto).
 - [x] **Interfaccia "tavolo unico":** niente più schede; carta e bussola a tutto schermo, interruttore Carta/Terreno, menu della carta, pastiglia della declinazione, barra in basso (A, B, Parti, Quiz) e scheda laterale che compare solo quando serve.
 - [x] Niente servizi esterni all'avvio: grafica in `vendor/app.css` (Tailwind generato), caratteri in `vendor/fonts/` (licenza OFL).
 - [x] App installabile e utilizzabile senza rete: `vendor/manifest.webmanifest`, icone in `vendor/icone/`, `sw.js` salva

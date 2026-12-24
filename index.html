@@ -475,6 +475,9 @@
         #sidebar-panel > section > header, #sidebar-panel > section > div:first-child { padding-right: 34px; }
         #tv-card-pill { position: fixed; z-index: 55; right: 16px; top: 84px; display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 9px 15px 9px 11px; font: 600 13px Inter, sans-serif; color: #1F2A2E; }
         #tv-card-pill.hidden, #tv-hint.hidden { display: none !important; }
+        #dir-arrow.dir-warn path { fill-opacity: .55; stroke: #B91C1C; stroke-width: 3; animation: dirWarn 1.1s ease-in-out infinite; }
+        @keyframes dirWarn { 50% { fill-opacity: .2; } }
+        @media (prefers-reduced-motion: reduce) { #dir-arrow.dir-warn path { animation: none; } }
         @media (min-width: 640px) { body.tv-wide-pop #sidebar-panel, body.tv-wide-pop #tv-card-pill { visibility: hidden; } }
         #tv-card-pill:hover { box-shadow: 0 10px 30px rgba(31,42,46,.2), 0 0 0 1.5px #1F2A2E; }
         body.tv-card #reading-lens, body.tv-card #reading-lens-cap { right: 416px; }
@@ -919,6 +922,12 @@
                                     <text x="75" y="223">1000m</text>
                                 </g>
 
+                                <!-- 18) FRECCIA DI DIREZIONE: indica la direzione di marcia -->
+                                <g id="dir-arrow" pointer-events="none">
+                                    <path d="M0 -206 L26 -170 L9 -170 L9 -140 L-9 -140 L-9 -170 L-26 -170 Z" fill="#ef4444" fill-opacity=".16" stroke="#ef4444" stroke-width="2" stroke-linejoin="round" />
+                                    <circle id="dir-tip" cx="0" cy="-206" r=".5" fill="none" />
+                                </g>
+
                                 <!-- 11) LINEA DI INDICE -->
                                 <line x1="0" y1="-212" x2="0" y2="-120" stroke="#ef4444" stroke-width="3" />
                                 <polygon points="0,-130 -4,-120 4,-120" fill="#ef4444" />
@@ -1031,10 +1040,11 @@
                                 <circle id="hotspot-8" cx="-105" cy="-10" r="14" class="hotspot" stroke-width="2" onclick="selectPart(8); event.stopPropagation();" />
                                 <circle id="hotspot-9" cx="15" cy="-55" r="14" class="hotspot" stroke-width="2" onclick="selectPart(9); event.stopPropagation();" />
                                 <circle id="hotspot-10" cx="110" cy="80" r="14" class="hotspot" stroke-width="2" onclick="selectPart(10); event.stopPropagation();" />
-                                <circle id="hotspot-11" cx="0" cy="-160" r="14" class="hotspot" stroke-width="2" onclick="selectPart(11); event.stopPropagation();" />
+                                <circle id="hotspot-11" cx="0" cy="-128" r="14" class="hotspot" stroke-width="2" onclick="selectPart(11); event.stopPropagation();" />
                                 <circle id="hotspot-12" cx="-70" cy="150" r="14" class="hotspot" stroke-width="2" onclick="selectPart(12); event.stopPropagation();" />
                                 <circle id="hotspot-13" cx="0" cy="-95" r="14" class="hotspot" stroke-width="2" onclick="selectPart(13); event.stopPropagation();" />
                                 <circle id="hotspot-14" cx="-100" cy="205" r="14" class="hotspot" stroke-width="2" onclick="selectPart(14); event.stopPropagation();" />
+                                <circle id="hotspot-18" cx="0" cy="-188" r="14" class="hotspot" stroke-width="2" onclick="selectPart(18); event.stopPropagation();" />
                             </g>
 
                         </g> <!-- Fine Main Body -->
@@ -1569,7 +1579,8 @@
             { id: 14, name: "Piedini Gomma *", desc: "Piccoli supporti d'appoggio morbidi situati sotto la piastra. Forniscono stabilità e grip impedendo alla bussola di scivolare sopra le mappe plastificate o umide." },
             { id: 15, name: "Specchio", desc: "Coperchio riflettente che consente di traguardare un oggetto all'orizzonte e contemporaneamente controllare l'ago e la bolla di livello." },
             { id: 16, name: "Croce Puntamento", desc: "Reticolo di mira verticale e orizzontale serigrafato sullo specchio per collimare obiettivi lontani con massima precisione geometrica." },
-            { id: 17, name: "Mirino", desc: "Tacca di mira posta sulla sommità del coperchio specchio, elemento terminale del collimatore ottico della bussola." }
+            { id: 17, name: "Mirino", desc: "Tacca di mira posta sulla sommità del coperchio specchio, elemento terminale del collimatore ottico della bussola." },
+            { id: 18, name: "Freccia di Direzione", desc: "Grande freccia incisa sulla base, davanti alla capsula: indica la direzione di marcia. Sulla carta va puntata verso la meta; sul terreno, quando l'ago è nella freccia d'orientamento, punta dove devi camminare." }
         ];
 
         // Stato dell'Applicazione
@@ -2737,6 +2748,52 @@
                 ${hint}`;
             document.getElementById('field-drag-hint').style.top = expert ? '10px' : '42px';
             renderFieldMinimap();
+            if (!expert) requestAnimationFrame(() => drawFieldDirection(HY));
+        }
+
+        // Cosa indica la freccia di direzione quando si è in rotta
+        function fieldGoalLabel(short) {
+            const fr = fieldReal;
+            if (fieldSource === 'carta' && fr && fr.B) {
+                const B = fr.B, km = B.d ? ` · ${fmtKm(B.d)}` : '';
+                if (B.n) return short ? `Punta a B: ${B.n}${km}` : `La freccia di direzione punta a B: ${B.n}${km}`;
+                return short ? `Indica la rotta: ${fieldAzimuth}° verso B` : `La freccia di direzione indica la tua rotta: ${fieldAzimuth}° verso B`;
+            }
+            return short ? 'Punta alla meta: Cima della Croce' : 'La freccia di direzione punta alla meta: Cima della Croce';
+        }
+
+        // Linea tratteggiata dalla punta della freccia di direzione all'orizzonte, con un'etichetta
+        function drawFieldDirection(HY) {
+            if (!fieldMode || fieldLevel === 'esperto') return;
+            const NS = 'http://www.w3.org/2000/svg';
+            const pano = document.getElementById('field-pano'), svg = document.getElementById('field-pano-svg');
+            const old = document.getElementById('dir-overlay'); if (old) old.remove();
+            const pr = pano.getBoundingClientRect(), tr = document.getElementById('dir-tip').getBoundingClientRect();
+            const W = pano.clientWidth;
+            const tx = tr.left + tr.width / 2 - pr.left, ty = tr.top - pr.top;
+            if (!(ty > HY + 30)) return;
+            const ok = fieldState().onCourse, col = ok ? '#2E6B4F' : '#D2471C';
+            const short = W < 640;
+            const txt = ok ? fieldGoalLabel(short) : short ? 'Freccia di direzione: dove vai' : 'Freccia di direzione: è dove stai andando';
+            const ly = Math.max(HY + 34, ty - (short ? 44 : 54));
+            const g = document.createElementNS(NS, 'g'); g.id = 'dir-overlay'; g.setAttribute('pointer-events', 'none');
+            const icon = ok ? '<path d="M0 0 l4 4 l8 -9" fill="none" stroke="#FFFDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+                            : '<path d="M0 4 l6 -8 l6 8" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+            g.innerHTML = `<line x1="${tx}" y1="${ty - 4}" x2="${W / 2}" y2="${HY + 10}" stroke="${col}" stroke-width="2.2" stroke-dasharray="7 5" stroke-linecap="round"/>
+                <circle cx="${W / 2}" cy="${HY + 10}" r="4" fill="${col}"/>
+                <g class="dir-pill"><rect y="-15" height="30" rx="15" fill="${col}"/><g class="dir-ic">${icon}</g>
+                <text y="4.5" font-family="Inter, sans-serif" font-weight="600" font-size="${short ? 11.5 : 12.5}" fill="#FFFDF8"></text></g>`;
+            svg.appendChild(g);
+            const t = g.querySelector('text'); t.textContent = txt;
+            const maxW = W - 24;
+            while (t.getComputedTextLength() + 48 > maxW && t.textContent.length > 12) t.textContent = t.textContent.replace(/.\u2026?$/, '') + '\u2026';
+            const lw = t.getComputedTextLength() + 48;
+            const cx = Math.min(Math.max(W / 2, 12 + lw / 2), W - 12 - lw / 2);
+            const pill = g.querySelector('.dir-pill');
+            pill.setAttribute('transform', `translate(${cx},${ly})`);
+            const rect = pill.querySelector('rect'); rect.setAttribute('x', -lw / 2); rect.setAttribute('width', lw);
+            pill.querySelector('.dir-ic').setAttribute('transform', `translate(${-lw / 2 + 14},0)`);
+            t.setAttribute('x', -lw / 2 + 34);
         }
 
         // Vista dall'alto: l'omino al centro ruota con il suo cono visivo (solo livello Guidato)
@@ -3528,6 +3585,7 @@
             const neutral = 'badge badge-idle';
 
             if (!pointA || !pointB) {
+                document.getElementById('dir-arrow').classList.remove('dir-warn');
                 if (step1Badge) { step1Badge.className = neutral; step1Badge.textContent = 'Imposta A e B'; }
                 if (step2Badge) { step2Badge.className = neutral; step2Badge.textContent = 'Imposta A e B'; }
                 const s3 = document.getElementById('ex-step3-badge'); if (s3) { s3.className = neutral; s3.textContent = 'Imposta A e B'; }
@@ -3547,11 +3605,15 @@
             const ok  = 'badge badge-ok';
             const err = 'badge badge-err';
 
+            const isReversed = !isBodyAligned && angularDiff(bodyRotation, bearing) >= 174;
+            document.getElementById('dir-arrow').classList.toggle('dir-warn', isReversed);
             if (step1Badge) {
                 step1Badge.className = isBodyAligned ? ok : err;
                 step1Badge.textContent = isBodyAligned
                     ? `OK · ${bodyRotation}°`
-                    : `corpo ${bodyRotation}° · rotta ${bearing}°`;
+                    : isReversed
+                        ? `la freccia punta verso A: girala di 180°`
+                        : `corpo ${bodyRotation}° · rotta ${bearing}°`;
             }
             if (step2Badge) {
                 step2Badge.className = isBezelAligned ? ok : err;
@@ -4300,6 +4362,7 @@
         }
 
         function tvSync() {
+            if (currentTab !== 'map-align') document.getElementById('dir-arrow').classList.remove('dir-warn');
             if (!tvEl('tv-bar')) return;
             const field = currentTab === 'field', ex = currentTab === 'explore', quizOn = ex && anatomyMode === 'quiz';
             const set = (id, on) => { const b = tvEl(id); if (b) { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
