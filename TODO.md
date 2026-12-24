@@ -6,9 +6,6 @@ Netlify è scollegato dal repository.
 
 ## 1. Da sistemare
 
-- [ ] **Declinazione coerente con le carte.** La scheda parla ancora di "Appennino bolognese e
-      pistoiese, circa 3° Est". Calcolarla in automatico per la carta scelta (Baldo, Cusna, zone create)
-      con il modello magnetico mondiale (WMM) e mostrare il valore della zona.
 
 ## 2. Tecnici
 
@@ -25,6 +22,7 @@ Netlify è scollegato dal repository.
 
 ## Fatto
 
+- [x] Declinazione facoltativa (interruttore spento all'inizio): valore calcolato con il modello magnetico mondiale WMM2025 per la carta o la zona scelta (Monte Baldo 4,1° E, Monte Cusna 3,9° E a fine 2026), valore a mano, "Usa la mia posizione". Accesa: riga nell'esercizio, "Porta sul terreno" imposta l'azimut magnetico e sul terreno l'ago punta al Nord magnetico. Modello valido fino al 2029: poi va aggiornato il file dei coefficienti.
 - [x] Esercizio sulla carta in tre passi: il passo 3 "Leggi l'azimut" spiega dove leggere; a passi 1 e 2 fatti compaiono un segno arancione sotto la linea di indice e una lente che mostra la ghiera ingrandita. Ghiera con tacche ogni 2° e numeri ogni 20°.
 - [x] Quiz sull'anatomia (Anatomia → Quiz): 10 domande "Dov'è?", "Cos'è questo?", "A cosa serve?", livelli Base ed Esperto, record nel browser, "Rivedi" sugli errori.
 - [x] Pannello di aggiornamento: pulsanti Aggiorna/Apri per prova e sito vero, novità da caricare, registro.

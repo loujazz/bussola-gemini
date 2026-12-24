@@ -947,12 +947,20 @@
                             Azimut letto sulla linea di indice: <strong id="success-azimuth" class="font-mono text-forest">—</strong>.
                             La ghiera è allineata ai meridiani della carta.
                         </p>
+                        <div id="ex-decl-box" class="mt-3 rounded-xl px-3 py-2.5 bg-[#F1F6F2]">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="ex-decl-toggle" onchange="setDeclOn(this.checked)" class="sr-only peer">
+                                <span class="switch-track"></span>
+                                <span class="text-[12.5px] text-ink font-semibold">Considera la declinazione</span>
+                            </label>
+                            <p id="ex-decl-text" class="text-[12.5px] mt-1.5 text-[#2F4A3D]"></p>
+                        </div>
                         <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                             <button onclick="startFieldFromMap()" class="btn btn-primary">
                                 Porta sul terreno
                                 <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                             </button>
-                            <span class="text-[11.5px] text-[#2F4A3D]">continua con la ghiera già impostata</span>
+                            <span id="ex-field-hint" class="text-[11.5px] text-[#2F4A3D]">continua con la ghiera già impostata</span>
                         </div>
                     </div>
 
@@ -1150,32 +1158,62 @@
                 </header>
 
                 <div class="space-y-3 text-[13px] text-[#3D4643] leading-relaxed">
-                    <p>
-                        L'ago punta al Nord magnetico, mentre i meridiani della carta indicano il Nord geografico. Questa differenza, la declinazione magnetica, varia nel tempo e da luogo a luogo.
-                    </p>
+                    <p>L'ago punta al Nord magnetico, mentre le righe del reticolo indicano il Nord geografico. La differenza, la declinazione, cambia da luogo a luogo e con gli anni.</p>
+
                     <div class="well p-4">
-                        <div class="label mb-1.5">Nell'Appennino bolognese e pistoiese</div>
-                        <p class="text-[13px]">
-                            La declinazione attuale è di circa <strong class="font-semibold text-ink">3° Est</strong>. Per correggere un azimut preso dalla carta prima di camminare sul terreno:
-                        </p>
-                        <p class="mt-2.5 text-center font-mono text-[13px] text-ink bg-card rounded-xl py-2.5">
-                            azimut magnetico = azimut carta − 3°
-                        </p>
+                        <div class="flex items-start gap-3">
+                            <svg viewBox="0 0 190 150" width="150" height="118" aria-hidden="true" class="flex-none">
+                                <line x1="85" y1="138" x2="85" y2="22" stroke="#2B5F8E" stroke-width="3"/><polygon points="85,10 79,22 91,22" fill="#2B5F8E"/>
+                                <text x="81" y="8" font-size="10" font-weight="700" fill="#2B5F8E" text-anchor="end">N vero</text>
+                                <g id="decl-diag-mag"><line x1="85" y1="138" x2="85" y2="26" stroke="#D2471C" stroke-width="3"/><polygon points="85,14 79,26 91,26" fill="#D2471C"/></g>
+                                <text id="decl-diag-mag-t" x="120" y="16" font-size="10" font-weight="700" fill="#D2471C">N magnetico</text>
+                                <path id="decl-diag-arc" d="" fill="none" stroke="#1F2A2E" stroke-width="1.5"/>
+                                <text id="decl-diag-val" x="105" y="76" font-size="10.5" font-weight="700" fill="#1F2A2E"></text>
+                                <circle cx="85" cy="138" r="4" fill="#1F2A2E"/>
+                            </svg>
+                            <div class="min-w-0">
+                                <div id="decl-place" class="label mb-1">—</div>
+                                <div id="decl-value" class="font-serif text-[28px] font-semibold text-ink leading-none mt-1">—</div>
+                                <div id="decl-sub" class="text-[12px] text-muted mt-2"></div>
+                                <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
+                                    <button type="button" id="decl-manual-btn" class="text-[12px] font-semibold text-sea underline underline-offset-2" onclick="toggleDeclManual()">Imposta a mano</button>
+                                    <button type="button" id="decl-geo-btn" class="text-[12px] font-semibold text-sea underline underline-offset-2 hidden" onclick="declFromPosition()">Usa la mia posizione</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="decl-manual-box" class="hidden mt-3 rounded-xl bg-card p-3">
+                            <label for="decl-manual-input" class="label block mb-1.5">Declinazione in gradi</label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="decl-manual-input" step="0.5" min="-30" max="30" class="field !w-[110px]" oninput="setDeclManual(this.value)">
+                                <button type="button" class="btn btn-ghost" onclick="setDeclManual(null)">Usa il valore calcolato</button>
+                            </div>
+                            <p class="text-[11.5px] text-muted mt-1.5">Positivo verso Est, negativo verso Ovest (es. −2 = 2° Ovest).</p>
+                        </div>
+                        <div class="text-[11px] text-faint mt-2">Nel disegno l'angolo è ingrandito per chiarezza.</div>
+                    </div>
+
+                    <div id="decl-switch-box" class="rounded-2xl p-4 bg-[#F1EBDE]">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                            <input type="checkbox" id="decl-toggle" onchange="setDeclOn(this.checked)" class="sr-only peer">
+                            <span class="switch-track"></span>
+                            <span class="text-[13px] text-ink font-semibold">Considera la declinazione</span>
+                        </label>
+                        <p id="decl-switch-text" class="text-[12.5px] mt-2 text-muted"></p>
+                        <p id="decl-formula" class="hidden mt-2.5 text-center font-mono text-[13px] text-ink bg-card rounded-xl py-2.5"></p>
                     </div>
 
                     <!-- Convertitore rapido -->
-                    <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div id="decl-calc" class="grid grid-cols-2 gap-3 pt-1">
                         <div>
                             <label for="calc-map-bearing" class="label block mb-1.5">Azimut carta (vero)</label>
-                            <input type="number" id="calc-map-bearing" value="60" class="field">
+                            <input type="number" id="calc-map-bearing" value="60" min="0" max="359" class="field">
                         </div>
                         <div>
                             <div class="label mb-1.5">Da impostare sulla ghiera</div>
-                            <div id="calc-result" class="w-full rounded-xl px-2.5 py-[9px] font-mono text-[14px] font-semibold text-center text-[#FFFDF8] bg-ink">
-                                57°
-                            </div>
+                            <div id="calc-result" class="w-full rounded-xl px-2.5 py-[9px] font-mono text-[14px] font-semibold text-center text-[#FFFDF8] bg-ink">60°</div>
                         </div>
                     </div>
+                    <p class="text-[11.5px] text-faint">Il modello non vede rocce ferrose, linee elettriche o oggetti di metallo vicini, che possono deviare l'ago di qualche grado.</p>
                 </div>
             </section>
 
@@ -1999,6 +2037,7 @@
         function startFieldFromMap() {
             fieldStarted = true;
             setFieldSource('carta', true);
+            if (declApplied()) { bezelRotation = (360 - magAzimuth(fieldAzimuth)) % 360; applyRotations(); }
             fieldHeading = randomStartHeading(fieldAzimuth);
             fieldWasAligned = false;
             switchTab('field');
@@ -2159,11 +2198,15 @@
             setFieldHeading(Math.round(fieldHeading) + delta);
         }
 
+        // Con la declinazione considerata (solo azimut dalla carta) la ghiera va all'azimut magnetico
+        // e l'ago punta al Nord magnetico: si è in rotta quando la direzione vera è reading + D.
+        const fieldDecl = () => (fieldSource === 'carta' ? declExact() : 0);
+        const fieldTarget = () => (fieldSource === 'carta' ? magAzimuth(fieldAzimuth) : fieldAzimuth);
         function fieldState() {
-            const reading = fieldReading();
-            const bezelOk = angularDiff(reading, fieldAzimuth) <= FIELD_TOL;
-            const needleIn = angularDiff(fieldHeading, reading) <= FIELD_TOL;
-            return { reading, bezelOk, needleIn, onCourse: bezelOk && needleIn };
+            const reading = fieldReading(), target = fieldTarget(), D = fieldDecl();
+            const bezelOk = angularDiff(reading, target) <= FIELD_TOL;
+            const needleIn = angularDiff(fieldHeading, reading + D) <= FIELD_TOL;
+            return { reading, target, D, bezelOk, needleIn, onCourse: bezelOk && needleIn };
         }
 
         function updateFieldExercise() {
@@ -2172,7 +2215,9 @@
             const expert = fieldLevel === 'esperto';
             const set = (id, cls, txt) => { const el = document.getElementById(id); el.className = `badge ${cls}`; el.textContent = txt; };
 
-            document.getElementById('field-azimuth').textContent = `${fieldAzimuth}°`;
+            document.getElementById('field-azimuth').innerHTML = st.target !== fieldAzimuth
+                ? `${st.target}°<span class="block text-[11.5px] font-sans text-muted leading-tight">${fieldAzimuth}° carta ${declOp(declApplied())} declinazione</span>`
+                : `${fieldAzimuth}°`;
             const hEl = document.getElementById('field-heading');
             hEl.innerHTML = expert ? '<span class="text-faint">—</span>' : `${Math.round(fieldHeading) % 360}°`;
             document.getElementById('field-heading-note').classList.toggle('hidden', !expert);
@@ -2184,20 +2229,20 @@
             hl.classList.toggle('!text-forest', st.onCourse); hl.classList.toggle('!text-sea', !st.onCourse);
 
             if (st.bezelOk) set('field-step1-badge', 'badge-ok', `OK · ${st.reading}°`);
-            else set('field-step1-badge', 'badge-err', `lettura ${st.reading}° · rotta ${fieldAzimuth}°`);
+            else set('field-step1-badge', 'badge-err', `lettura ${st.reading}° · rotta ${st.target}°`);
 
             if (st.needleIn) set('field-step2-badge', 'badge-ok', 'OK · nella casetta');
             else if (expert) set('field-step2-badge', 'badge-err', 'ago fuori');
-            else set('field-step2-badge', 'badge-err', signedDiff(st.reading, fieldHeading) > 0 ? 'gira a destra' : 'gira a sinistra');
+            else set('field-step2-badge', 'badge-err', signedDiff(st.reading + st.D, fieldHeading) > 0 ? 'gira a destra' : 'gira a sinistra');
 
             if (st.onCourse) set('field-step3-badge', 'badge-ok', 'Meta in vista');
             else set('field-step3-badge', 'badge-idle', st.needleIn ? 'ghiera da correggere' : 'dopo il passo 2');
 
             document.getElementById('field-success-panel').classList.toggle('hidden', !st.onCourse);
-            document.getElementById('field-success-azimuth').textContent = `${fieldAzimuth}°`;
+            document.getElementById('field-success-azimuth').textContent = `${st.target}°`;
 
             if (st.onCourse) updateStatus(`<span class="dot bg-forest"></span> In rotta`);
-            else if (!st.bezelOk) updateStatus(`<span class="dot bg-accent"></span> Imposta la ghiera a ${fieldAzimuth}°`);
+            else if (!st.bezelOk) updateStatus(`<span class="dot bg-accent"></span> Imposta la ghiera a ${st.target}°`);
             else updateStatus(`<span class="dot bg-accent"></span> Girati per allineare l'ago`);
 
             if (st.onCourse !== fieldWasAligned) {
@@ -3329,6 +3374,7 @@
             setReadingLens(isBodyAligned && isBezelAligned);
 
             if (isBodyAligned && isBezelAligned) {
+                renderExDecl();
                 if (successPanel) successPanel.classList.remove('hidden');
                 const azEl = document.getElementById('success-azimuth');
                 if (azEl) azEl.textContent = `${compassReading}°`;
@@ -3353,7 +3399,7 @@
             }
 
             const tremor = Math.sin(Date.now() * 0.012) * 0.15;
-            const targetOffset = -effectiveBody;
+            const targetOffset = -effectiveBody + (fieldMode ? fieldDecl() : 0);   // sul terreno l'ago punta al Nord magnetico
             let needleDiff = targetOffset - needleSway;
 
             while (needleDiff < -180) needleDiff += 360;
@@ -3490,6 +3536,7 @@
             if (!panHintShown) document.getElementById('pan-hint').classList.remove('hidden');
             drawMapGrid(pack);
             loadTrails(pack);
+            renderDecl();
             const cr = document.getElementById('map-credits');
             cr.innerHTML = `<span class="credits-full">${pack.credits}</span><span class="credits-short">${pack.creditsShort}</span>`;
             cr.classList.remove('hidden');
@@ -3514,6 +3561,7 @@
             document.getElementById('km-grid').style.display = 'none';
             document.getElementById('toggle-grid').disabled = true;
             clearTrails();
+            if (typeof renderDecl === 'function') renderDecl();
             document.getElementById('map-credits').classList.add('hidden');
             document.getElementById('pan-hint').classList.add('hidden');
             // Senza scala nota: vista intera e bussola alla dimensione di sempre
@@ -3636,17 +3684,193 @@
             updateStatus(`<span class="dot bg-forest"></span> Pronto`);
         }
 
-        // COMPENSATORE DECLINAZIONE
-        function setupCalculator() {
-            const mapInput = document.getElementById('calc-map-bearing');
-            if (mapInput) {
-                mapInput.oninput = function() {
-                    const mapVal = parseInt(this.value) || 0;
-                    const magVal = (mapVal - 3 + 360) % 360;
-                    const resEl = document.getElementById('calc-result');
-                    if (resEl) resEl.textContent = `${magVal}°`;
+        // ---------------------------------------------------------------
+        // DECLINAZIONE: facoltativa, calcolata col modello magnetico mondiale per la carta scelta
+        // ---------------------------------------------------------------
+        const WMM2025 = [[1,0,-29351.8,0,12,0],[1,1,-1410.8,4545.4,9.7,-21.5],[2,0,-2556.6,0,-11.6,0],[2,1,2951.1,-3133.6,-5.2,-27.7],[2,2,1649.3,-815.1,-8,-12.1],[3,0,1361,0,-1.3,0],[3,1,-2404.1,-56.6,-4.2,4],[3,2,1243.8,237.5,0.4,-0.3],[3,3,453.6,-549.5,-15.6,-4.1],[4,0,895,0,-1.6,0],[4,1,799.5,278.6,-2.4,-1.1],[4,2,55.7,-133.9,-6,4.1],[4,3,-281.1,212,5.6,1.6],[4,4,12.1,-375.6,-7,-4.4],[5,0,-233.2,0,0.6,0],[5,1,368.9,45.4,1.4,-0.5],[5,2,187.2,220.2,0,2.2],[5,3,-138.7,-122.9,0.6,0.4],[5,4,-142,43,2.2,1.7],[5,5,20.9,106.1,0.9,1.9],[6,0,64.4,0,-0.2,0],[6,1,63.8,-18.4,-0.4,0.3],[6,2,76.9,16.8,0.9,-1.6],[6,3,-115.7,48.8,1.2,-0.4],[6,4,-40.9,-59.8,-0.9,0.9],[6,5,14.9,10.9,0.3,0.7],[6,6,-60.7,72.7,0.9,0.9],[7,0,79.5,0,-0,0],[7,1,-77,-48.9,-0.1,0.6],[7,2,-8.8,-14.4,-0.1,0.5],[7,3,59.3,-1,0.5,-0.8],[7,4,15.8,23.4,-0.1,0],[7,5,2.5,-7.4,-0.8,-1],[7,6,-11.1,-25.1,-0.8,0.6],[7,7,14.2,-2.3,0.8,-0.2],[8,0,23.2,0,-0.1,0],[8,1,10.8,7.1,0.2,-0.2],[8,2,-17.5,-12.6,0,0.5],[8,3,2,11.4,0.5,-0.4],[8,4,-21.7,-9.7,-0.1,0.4],[8,5,16.9,12.7,0.3,-0.5],[8,6,15,0.7,0.2,-0.6],[8,7,-16.8,-5.2,-0,0.3],[8,8,0.9,3.9,0.2,0.2],[9,0,4.6,0,-0,0],[9,1,7.8,-24.8,-0.1,-0.3],[9,2,3,12.2,0.1,0.3],[9,3,-0.2,8.3,0.3,-0.3],[9,4,-2.5,-3.3,-0.3,0.3],[9,5,-13.1,-5.2,0,0.2],[9,6,2.4,7.2,0.3,-0.1],[9,7,8.6,-0.6,-0.1,-0.2],[9,8,-8.7,0.8,0.1,0.4],[9,9,-12.9,10,-0.1,0.1],[10,0,-1.3,0,0.1,0],[10,1,-6.4,3.3,0,0],[10,2,0.2,0,0.1,-0],[10,3,2,2.4,0.1,-0.2],[10,4,-1,5.3,-0,0.1],[10,5,-0.6,-9.1,-0.3,-0.1],[10,6,-0.9,0.4,0,0.1],[10,7,1.5,-4.2,-0.1,0],[10,8,0.9,-3.8,-0.1,-0.1],[10,9,-2.7,0.9,-0,0.2],[10,10,-3.9,-9.1,-0,-0],[11,0,2.9,0,0,0],[11,1,-1.5,0,-0,-0],[11,2,-2.5,2.9,0,0.1],[11,3,2.4,-0.6,0,-0],[11,4,-0.6,0.2,0,0.1],[11,5,-0.1,0.5,-0.1,-0],[11,6,-0.6,-0.3,0,-0],[11,7,-0.1,-1.2,-0,0.1],[11,8,1.1,-1.7,-0.1,-0],[11,9,-1,-2.9,-0.1,0],[11,10,-0.2,-1.8,-0.1,0],[11,11,2.6,-2.3,-0.1,0],[12,0,-2,0,0,0],[12,1,-0.2,-1.3,0,-0],[12,2,0.3,0.7,-0,0],[12,3,1.2,1,-0,-0.1],[12,4,-1.3,-1.4,-0,0.1],[12,5,0.6,-0,-0,-0],[12,6,0.6,0.6,0.1,-0],[12,7,0.5,-0.1,-0,-0],[12,8,-0.1,0.8,0,0],[12,9,-0.4,0.1,0,-0],[12,10,-0.2,-1,-0.1,-0],[12,11,-1.3,0.1,-0,0],[12,12,-0.7,0.2,-0.1,-0.1]];
+        // Declinazione magnetica con il modello magnetico mondiale WMM2025 (NOAA/BGS, valido 2025-2030)
+        function wmmDeclination(C, lat, lon, altKm, year) {
+            const a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f), re = 6371.2, N = 12;
+            const phi = lat * Math.PI / 180, lam = lon * Math.PI / 180;
+            const sp = Math.sin(phi), cp = Math.cos(phi);
+            const Rc = a / Math.sqrt(1 - e2 * sp * sp);
+            const p = (Rc + altKm) * cp, z = (Rc * (1 - e2) + altKm) * sp;
+            const r = Math.hypot(p, z), phis = Math.asin(z / r);
+            const x = Math.sin(phis), y = Math.cos(phis);         // cos e sin della colatitudine
+            const dt = year - 2025.0;
+            const P = [], dP = [], S = [];
+            for (let n = 0; n <= N; n++) { P.push(new Array(N + 1).fill(0)); dP.push(new Array(N + 1).fill(0)); S.push(new Array(N + 1).fill(0)); }
+            P[0][0] = 1; S[0][0] = 1;
+            for (let n = 1; n <= N; n++) {
+                S[n][0] = S[n - 1][0] * (2 * n - 1) / n;
+                for (let m = 0; m <= n; m++) {
+                    if (m > 0) S[n][m] = S[n][m - 1] * Math.sqrt((n - m + 1) * (m === 1 ? 2 : 1) / (n + m));
+                    if (n === m) { P[n][m] = y * P[n - 1][m - 1]; dP[n][m] = y * dP[n - 1][m - 1] + x * P[n - 1][m - 1]; }
+                    else if (n === 1) { P[n][m] = x; dP[n][m] = -y; }
+                    else {
+                        const K = (n - 1 > m) ? ((n - 1) * (n - 1) - m * m) / ((2 * n - 1) * (2 * n - 3)) : 0;
+                        P[n][m] = x * P[n - 1][m] - K * (n >= 2 ? P[n - 2][m] : 0);
+                        dP[n][m] = x * dP[n - 1][m] - y * P[n - 1][m] - K * (n >= 2 ? dP[n - 2][m] : 0);
+                    }
                 }
             }
+            let X = 0, Y = 0, Z = 0;
+            for (const [n, m, g0, h0, gd, hd] of C) {
+                const g = g0 + gd * dt, h = h0 + hd * dt, ar = Math.pow(re / r, n + 2);
+                const cm = Math.cos(m * lam), sm = Math.sin(m * lam), Pn = P[n][m] * S[n][m], dPn = dP[n][m] * S[n][m];
+                X += ar * (g * cm + h * sm) * dPn;
+                Y += ar * m * (g * sm - h * cm) * Pn / y;
+                Z -= ar * (n + 1) * (g * cm + h * sm) * Pn;
+            }
+            const psi = phis - phi;
+            const Xg = X * Math.cos(psi) - Z * Math.sin(psi);
+            return Math.atan2(Y, Xg) * 180 / Math.PI;
+        }
+        const decl = { on: false, manual: null, place: null };
+        try { Object.assign(decl, JSON.parse(localStorage.getItem('bussola-declinazione') || '{}')); } catch (e) {}
+        const saveDecl = () => { try { localStorage.setItem('bussola-declinazione', JSON.stringify(decl)); } catch (e) {} };
+        const declCache = {};
+        const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+        const fmtDeg = v => (Math.round(Math.abs(v) * 10) / 10).toString().replace('.', ',') + '°';
+        const decYear = () => { const d = new Date(), y = d.getFullYear(); return y + (d - new Date(y, 0, 1)) / (new Date(y + 1, 0, 1) - new Date(y, 0, 1)); };
+
+        // Luogo per il calcolo: centro della carta geografica scelta, altrimenti l'ultimo luogo noto
+        function declPlace() {
+            const b = currentMapPack && currentMapPack.bounds;
+            if (b) {
+                const pl = { name: currentMapPack.name, lat: (b.north + b.south) / 2, lon: (b.east + b.west) / 2 };
+                if (!decl.place || decl.place.name !== pl.name || Math.abs(decl.place.lat - pl.lat) > 1e-6) { decl.place = pl; saveDecl(); }
+                return { ...pl, fromMap: true };
+            }
+            return decl.place ? { ...decl.place, fromMap: false } : null;
+        }
+
+        // Valore in gradi (positivo = Est) o null se il luogo non è noto
+        function declInfo() {
+            const pl = declPlace(), yr = decYear();
+            if (decl.manual !== null && decl.manual !== undefined && !isNaN(decl.manual)) return { D: +decl.manual, manual: true, place: pl, yr };
+            if (!pl) return null;
+            const k = `${pl.lat.toFixed(4)},${pl.lon.toFixed(4)},${yr.toFixed(2)}`;
+            if (!declCache[k]) {
+                const y = Math.min(yr, 2029.99);
+                declCache[k] = { D: wmmDeclination(WMM2025, pl.lat, pl.lon, 1.5, y), dD: wmmDeclination(WMM2025, pl.lat, pl.lon, 1.5, Math.min(y + 1, 2029.99)) - wmmDeclination(WMM2025, pl.lat, pl.lon, 1.5, y) };
+            }
+            return { ...declCache[k], manual: false, place: pl, yr, expired: yr >= 2030 };
+        }
+        // Correzione in gradi interi da applicare alla ghiera (0 se spenta o luogo ignoto)
+        function declApplied() { const i = decl.on ? declInfo() : null; return i ? Math.round(i.D) : 0; }
+        function declExact() { const i = decl.on ? declInfo() : null; return i ? i.D : 0; }
+        const magAzimuth = az => ((az - declApplied()) % 360 + 360) % 360;
+        const declSide = D => D >= 0 ? 'Est' : 'Ovest';
+        const declOp = Dr => Dr >= 0 ? `− ${Dr}°` : `+ ${-Dr}°`;
+
+        function setDeclOn(on) {
+            decl.on = !!on; saveDecl();
+            renderDecl();
+            if (typeof fieldMode !== 'undefined' && fieldMode) scheduleFieldRender();
+        }
+        function toggleDeclManual() {
+            const box = document.getElementById('decl-manual-box');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) {
+                const inp = document.getElementById('decl-manual-input');
+                const i = declInfo();
+                if (inp.value === '' && i) inp.value = Math.round(i.D * 2) / 2;
+                inp.focus();
+            }
+        }
+        function setDeclManual(v) {
+            if (v === null || v === '' || isNaN(parseFloat(v))) {
+                decl.manual = null;
+                if (v === null) { document.getElementById('decl-manual-input').value = ''; document.getElementById('decl-manual-box').classList.add('hidden'); }
+            } else decl.manual = Math.max(-30, Math.min(30, parseFloat(v)));
+            saveDecl(); renderDecl();
+        }
+        function declFromPosition() {
+            const btn = document.getElementById('decl-geo-btn');
+            if (!navigator.geolocation) { btn.textContent = 'Posizione non disponibile'; return; }
+            btn.textContent = 'Cerco la posizione…';
+            navigator.geolocation.getCurrentPosition(pos => {
+                decl.place = { name: 'La tua posizione', lat: pos.coords.latitude, lon: pos.coords.longitude };
+                saveDecl(); btn.textContent = 'Usa la mia posizione'; renderDecl();
+            }, () => { btn.textContent = 'Posizione non concessa'; }, { maximumAge: 600000, timeout: 15000 });
+        }
+
+        function renderDecl() {
+            const info = declInfo(), on = decl.on;
+            const Dr = info ? Math.round(info.D) : 0;
+            const d = new Date();
+            document.getElementById('decl-toggle').checked = on;
+            document.getElementById('ex-decl-toggle').checked = on;
+            // valore e luogo
+            const placeEl = document.getElementById('decl-place'), valEl = document.getElementById('decl-value'), subEl = document.getElementById('decl-sub');
+            if (!info) {
+                placeEl.textContent = 'Luogo non noto';
+                valEl.innerHTML = '—';
+                subEl.textContent = 'Scegli Monte Baldo, Monte Cusna o una tua zona, oppure usa la tua posizione.';
+            } else {
+                placeEl.textContent = `${info.place ? info.place.name + ' · ' : ''}${MESI[d.getMonth()]} ${d.getFullYear()}`;
+                valEl.innerHTML = `${fmtDeg(info.D)} <span class="text-[18px]">${declSide(info.D)}</span>`;
+                if (info.manual) subEl.textContent = 'Valore impostato a mano.';
+                else if (info.expired) subEl.textContent = 'Calcolata con il modello magnetico mondiale WMM2025, valido fino al 2029: il valore potrebbe non essere più preciso.';
+                else subEl.textContent = `${Math.abs(info.dD) < 0.05 ? 'Quasi stabile negli anni.' : (info.dD > 0 ? 'Si sposta verso Est' : 'Si sposta verso Ovest') + ` di circa ${fmtDeg(info.dD)} l'anno.`} Calcolata per ${info.place && info.place.fromMap ? 'il centro della carta' : 'questo luogo'} con il modello magnetico mondiale (WMM2025).`;
+            }
+            document.getElementById('decl-geo-btn').classList.toggle('hidden', !!(info && info.place && info.place.fromMap));
+            document.getElementById('decl-manual-btn').textContent = decl.manual !== null && decl.manual !== undefined ? 'Modifica il valore' : 'Imposta a mano';
+            // disegno: angolo ingrandito, con il segno giusto
+            const D = info ? info.D : 0, A = info ? Math.sign(D || 1) * Math.min(22, Math.max(8, Math.abs(D) * 3.4)) : 0, t = A * Math.PI / 180;
+            document.getElementById('decl-diag-mag').setAttribute('transform', `rotate(${A} 85 138)`);
+            document.getElementById('decl-diag-mag').style.display = info ? '' : 'none';
+            const mt = document.getElementById('decl-diag-mag-t');
+            mt.style.display = info ? '' : 'none';
+            mt.setAttribute('x', 85 + Math.sin(t) * 128 + (A >= 0 ? -6 : 6)); mt.setAttribute('y', 138 - Math.cos(t) * 128 - 6);
+            mt.setAttribute('text-anchor', A >= 0 ? 'start' : 'end');
+            document.getElementById('decl-diag-arc').setAttribute('d', info ? `M 85 78 A 60 60 0 0 ${A >= 0 ? 1 : 0} ${85 + Math.sin(t) * 60} ${138 - Math.cos(t) * 60}` : '');
+            const dv = document.getElementById('decl-diag-val');
+            dv.textContent = info ? fmtDeg(D) : ''; dv.setAttribute('x', A >= 0 ? 104 : 30);
+            // interruttore
+            const box = document.getElementById('decl-switch-box');
+            box.classList.toggle('bg-[#E4EFE7]', on); box.classList.toggle('bg-[#F1EBDE]', !on);
+            const st = document.getElementById('decl-switch-text');
+            st.classList.toggle('text-muted', !on); st.classList.toggle('text-[#2F4A3D]', on);
+            const m70 = info ? Math.round(Math.tan(Math.abs(Dr) * Math.PI / 180) * 1000 / 10) * 10 : 0;
+            st.innerHTML = on
+                ? (info ? `Attiva: prima di camminare l'app corregge l'azimut della carta. Con declinazione <b>Est</b> si toglie, con declinazione <b>Ovest</b> si aggiunge.` : `Attiva, ma il luogo non è noto: scegli una carta geografica o usa la tua posizione.`)
+                : `Spenta: negli esercizi l'azimut letto sulla carta si usa così com'è.${info && Dr ? ` Qui l'errore è di circa ${Math.abs(Dr)}°, cioè circa ${m70} m ogni chilometro: su percorsi lunghi o con poca visibilità conviene accenderla.` : ''}`;
+            const fo = document.getElementById('decl-formula');
+            fo.classList.toggle('hidden', !(on && info));
+            if (on && info) fo.textContent = Dr ? `azimut magnetico = azimut carta ${declOp(Dr)}` : 'qui la declinazione è quasi zero: nessuna correzione';
+            // calcolatore
+            const calc = document.getElementById('decl-calc');
+            // il calcolatore usa sempre il valore del luogo: l'interruttore decide solo cosa fanno gli esercizi
+            calc.classList.toggle('opacity-50', !info);
+            const inp = document.getElementById('calc-map-bearing');
+            const az = ((parseInt(inp.value) || 0) % 360 + 360) % 360;
+            document.getElementById('calc-result').textContent = `${((az - Dr) % 360 + 360) % 360}°`;
+            renderExDecl();
+        }
+
+        // Riga sotto "Esercizio completato"
+        function renderExDecl() {
+            const info = declInfo(), on = decl.on, Dr = info ? Math.round(info.D) : 0;
+            const el = document.getElementById('ex-decl-text'), hint = document.getElementById('ex-field-hint');
+            if (!el) return;
+            const az = (pointA && pointB) ? computeBearing(pointA.x, pointA.y, pointB.x, pointB.y) : null;
+            document.getElementById('ex-decl-toggle').checked = on;
+            if (!info) { el.textContent = on ? 'Luogo non noto: scegli una carta geografica per calcolare la declinazione.' : 'Declinazione trascurata.'; if (hint) hint.textContent = 'continua con la ghiera già impostata'; return; }
+            if (on && az !== null && Dr) {
+                el.innerHTML = `Per camminare imposta sulla ghiera <b class="font-mono text-[14px]">${magAzimuth(az)}°</b> = ${az}° ${declOp(Dr)} di declinazione ${declSide(info.D)}${info.place ? ` (${escHtml(info.place.name)})` : ''}.`;
+                if (hint) hint.textContent = `la ghiera passa a ${magAzimuth(az)}°`;
+            } else {
+                el.textContent = on ? (Dr ? `All'azimut della carta ${Dr > 0 ? 'si tolgono' : 'si aggiungono'} ${Math.abs(Dr)}° di declinazione ${declSide(info.D)}.` : 'Qui la declinazione è quasi zero: nessuna correzione.') : `Declinazione trascurata: qui è circa ${Math.abs(Dr)}° ${declSide(info.D)}. Su percorsi lunghi conviene considerarla.`;
+                if (hint) hint.textContent = 'continua con la ghiera già impostata';
+            }
+        }
+
+        function setupCalculator() {
+            const mapInput = document.getElementById('calc-map-bearing');
+            if (mapInput) mapInput.oninput = renderDecl;
+            renderDecl();
         }
     </script>
 
