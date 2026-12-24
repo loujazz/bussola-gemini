@@ -24,6 +24,7 @@ Tailwind) e `sw.js` (copia per l'uso senza rete, con la nuova versione che fa co
 
 ## Fatto
 
+- [x] **Interfaccia "tavolo unico":** niente più schede; carta e bussola a tutto schermo, interruttore Carta/Terreno, menu della carta, pastiglia della declinazione, barra in basso (A, B, Parti, Quiz) e scheda laterale che compare solo quando serve.
 - [x] Niente servizi esterni all'avvio: grafica in `vendor/app.css` (Tailwind generato), caratteri in `vendor/fonts/` (licenza OFL).
 - [x] App installabile e utilizzabile senza rete: `vendor/manifest.webmanifest`, icone in `vendor/icone/`, `sw.js` salva
       pagina, grafica, caratteri, carte e sentieri (circa 2,3 MB). Avviso "Nuova versione disponibile · Ricarica".

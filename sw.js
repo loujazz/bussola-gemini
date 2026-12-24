@@ -1,5 +1,5 @@
 // Copia dell'app per l'uso senza rete. Generato da tools/build.sh: non modificare sw.js a mano.
-const VERSIONE = 'ac798129c7c5';
+const VERSIONE = 'e06d3c75b692';
 const CACHE = 'bussola-' + VERSIONE;
 const FILE = [
     "./",

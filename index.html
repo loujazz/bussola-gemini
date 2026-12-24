@@ -394,6 +394,145 @@
         #dock-home { display: none; }
         body.is-maximized #dock-home, body.is-maximized #dock-home + .dock-sep { display: flex; }
         #dock-home + .dock-sep { display: none; }
+
+        /* =====================================================================
+           TAVOLO UNICO: carta e bussola a tutto schermo, comandi che galleggiano
+           ===================================================================== */
+        #interaction-tip, #main-header, body > footer, nav.tabbar, #map-toolbar, #field-back, #dock-home, #dock-home + .dock-sep, #zones-pop { display: none !important; }
+        html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        main { display: block !important; padding: 0 !important; max-width: none !important; }
+        #workspace-panel { position: fixed !important; inset: 0; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #E9E2D3 !important; z-index: 1; }
+        #canvas-container { position: absolute !important; inset: 0; height: auto !important; border-radius: 0 !important; }
+        #canvas-container.field-mode { background: #F4EFE4; }
+        #field-pano { top: 76px !important; }
+        body:not(.field-on) #compass-status { display: none !important; }
+        #canvas-container.field-mode #compass-status, #canvas-container.field-mode.field-expert #compass-status { top: 84px; left: 16px !important; }
+        #qz-chip { top: 84px; }
+        #zone-toast { top: 84px; }
+        #interaction-tip { bottom: 94px !important; }
+        #bench-caption { bottom: 94px; }
+        #map-scalebar { bottom: 16px; right: 16px; }
+        #map-credits { bottom: 16px; left: 16px; }
+        #canvas-container:has(#map-credits:not(.hidden)) #interaction-tip { bottom: 94px !important; }
+        .tv-glass { background: rgba(255,253,248,.9); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 10px 30px rgba(31,42,46,.14), 0 0 0 1px rgba(31,42,46,.06); }
+        .tv-narrow { display: none !important; }
+
+        #tv-top { position: fixed; z-index: 60; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+        #tv-top > * { pointer-events: auto; }
+        #tv-brand { display: flex; align-items: center; gap: 10px; border-radius: 999px; padding: 6px 16px 6px 6px; }
+        #tv-brand b { font: 600 17px Fraunces, Georgia, serif; color: #1F2A2E; white-space: nowrap; }
+        #tv-brand:hover { box-shadow: 0 10px 30px rgba(31,42,46,.2), 0 0 0 1.5px #1F2A2E; }
+        .tv-logo { width: 34px; height: 34px; flex: none; border-radius: 999px; background: #1F2A2E; display: grid; place-items: center; }
+        #tv-seg { position: absolute; left: 50%; transform: translateX(-50%); display: flex; border-radius: 999px; padding: 4px; gap: 2px; }
+        #tv-seg button { display: flex; align-items: center; gap: 7px; padding: 9px 22px; border-radius: 999px; font: 600 14px Inter, sans-serif; color: #6A6F66; transition: background .2s, color .2s; }
+        #tv-seg button:hover { color: #1F2A2E; }
+        #tv-seg button.is-on { background: #1F2A2E; color: #FAF7F0; }
+        #tv-right { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+        .tv-chip { display: flex; align-items: center; gap: 7px; border-radius: 999px; padding: 9px 15px; font: 600 13px Inter, sans-serif; color: #1F2A2E; white-space: nowrap; max-width: 240px; }
+        .tv-chip .tv-map-name { overflow: hidden; text-overflow: ellipsis; }
+        .tv-chip small { font: 500 11.5px 'IBM Plex Mono', monospace; color: #6A6F66; }
+        .tv-chip.is-open, .tv-chip:hover { box-shadow: 0 10px 30px rgba(31,42,46,.2), 0 0 0 1.5px #1F2A2E; }
+        #tv-decl-chip.is-on small { color: #2E6B4F; font-weight: 600; }
+        #tv-right #help-btn { width: 40px; height: 40px; border: 0; background: rgba(255,253,248,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(31,42,46,.14), 0 0 0 1px rgba(31,42,46,.06); }
+
+        #tv-bar { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: 20px; display: flex; gap: 4px; border-radius: 20px; padding: 6px; }
+        #tv-bar button { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-radius: 14px; font: 600 13.5px Inter, sans-serif; color: #1F2A2E; white-space: nowrap; transition: background .15s, color .15s; }
+        #tv-bar button:hover { background: #F1EBDE; }
+        #tv-bar button.is-on { background: #1F2A2E; color: #FAF7F0; }
+        .tv-ab { width: 20px; height: 20px; border-radius: 999px; display: inline-grid; place-items: center; font: 700 10.5px Inter, sans-serif; font-style: normal; color: #fff; }
+        #tv-bar button.is-on .tv-ab { box-shadow: 0 0 0 2px #FAF7F0; }
+        #tv-bar button.has-point .tv-ab::after { content: ''; }
+        .tv-sep { width: 1px; background: #E4DCCB; margin: 6px 4px; align-self: stretch; }
+        body.field-on #tv-bar { display: none; }
+
+        #tv-turn { display: none; position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: 20px; gap: 4px; border-radius: 20px; padding: 6px; }
+        body.field-on #tv-turn { display: flex; }
+        #tv-turn button { padding: 11px 18px; border-radius: 14px; font: 600 15px 'IBM Plex Mono', monospace; color: #1F2A2E; }
+        #tv-turn button:hover { background: #F1EBDE; }
+
+        .tv-pop { position: fixed; z-index: 70; border-radius: 18px; padding: 8px; width: 290px; max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+        .tv-pop.tv-pop-wide { width: 400px; padding: 0; }
+        .tv-pop > section { background: transparent; box-shadow: none; }
+        .tvm-item { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font: 500 13.5px Inter, sans-serif; color: #1F2A2E; text-align: left; cursor: pointer; }
+        .tvm-item:hover { background: #F6F1E6; }
+        .tvm-item.is-on { background: #F1EBDE; font-weight: 600; }
+        .tvm-item small { margin-left: auto; padding-left: 10px; font: 500 11px 'IBM Plex Mono', monospace; color: #9A9A8C; white-space: nowrap; }
+        .tvm-sep { height: 1px; background: #ECE4D4; margin: 6px 8px; }
+        .tvm-k { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 4px; font: 600 11px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #6A6F66; }
+        .tvm-k small { text-transform: none; letter-spacing: 0; font-weight: 500; color: #9A9A8C; }
+
+        /* la scheda che galleggia (era la colonna di destra) */
+        #sidebar-panel { position: fixed; z-index: 55; right: 16px; top: 84px; width: 384px; max-height: calc(100dvh - 84px - 92px); overflow-y: auto; overscroll-behavior: contain;
+                         border-radius: 22px; gap: 0 !important; display: none !important;
+                         background: rgba(255,253,248,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 40px rgba(31,42,46,.18), 0 0 0 1px rgba(31,42,46,.06); }
+        body.tv-card #sidebar-panel { display: flex !important; }
+        body.field-on #sidebar-panel { max-height: calc(100dvh - 84px - 300px); min-height: 220px; }
+        #sidebar-panel > section { background: transparent; box-shadow: none; border-radius: 0; }
+        #sidebar-panel > section:not(.hidden) ~ section:not(.hidden) { border-top: 1px solid #ECE4D4; }
+        .tv-card-bar { position: sticky; top: 0; z-index: 3; height: 0; }
+        #tv-card-close { position: absolute; right: 12px; top: 12px; width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; color: #6A6F66; background: #F1EBDE; }
+        #tv-card-close:hover { color: #1F2A2E; background: #E9E1D1; }
+        #sidebar-panel > section > header, #sidebar-panel > section > div:first-child { padding-right: 34px; }
+        #tv-card-pill { position: fixed; z-index: 55; right: 16px; top: 84px; display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 9px 15px 9px 11px; font: 600 13px Inter, sans-serif; color: #1F2A2E; }
+        #tv-card-pill.hidden, #tv-hint.hidden { display: none !important; }
+        @media (min-width: 640px) { body.tv-wide-pop #sidebar-panel, body.tv-wide-pop #tv-card-pill { visibility: hidden; } }
+        #tv-card-pill:hover { box-shadow: 0 10px 30px rgba(31,42,46,.2), 0 0 0 1.5px #1F2A2E; }
+        body.tv-card #reading-lens, body.tv-card #reading-lens-cap { right: 416px; }
+        #reading-lens { top: 84px; } #reading-lens-cap { top: 292px; }
+        #tv-hint { position: fixed; z-index: 61; left: 50%; transform: translateX(-50%); bottom: 92px; background: rgba(31,42,46,.92); color: #FAF7F0; font: 500 13px Inter, sans-serif; padding: 9px 15px; border-radius: 999px; white-space: nowrap; max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+        body.tv-placing #interaction-tip { display: none; }
+
+        @media (max-width: 1100px) and (min-width: 640px) {
+            #tv-brand b { display: none; }
+            #tv-brand { padding-right: 6px; }
+        }
+        @media (max-width: 639px) {
+            .tv-wide { display: none !important; }
+            .tv-narrow { display: flex !important; }
+            span.tv-narrow.tv-sep { display: block !important; }
+            #tv-bar span.tv-narrow:not(.tv-sep) { display: inline !important; }
+            #tv-top { top: 10px; left: 10px; right: 10px; gap: 8px; }
+            #tv-brand { padding: 4px; }
+            #tv-brand b { display: none; }
+            .tv-logo { width: 32px; height: 32px; }
+            #tv-seg { position: static; transform: none; margin: 0 auto; }
+            #tv-seg button { padding: 8px 14px; font-size: 13px; }
+            #tv-right { margin-left: 0; }
+            #tv-right #help-btn { width: 40px; height: 40px; position: static; transform: none; }
+            #tv-bar { left: 10px; right: 10px; transform: none; bottom: 10px; justify-content: space-between; padding: 5px; border-radius: 18px; }
+            #tv-bar button { padding: 10px 9px; font-size: 13px; gap: 5px; }
+            #tv-bar .tv-sep { margin: 6px 1px; }
+            #tv-map-chip2 { min-width: 0; max-width: 34vw; }
+            #tv-map-chip2 .tv-map-name { overflow: hidden; text-overflow: ellipsis; }
+            #tv-turn { display: none !important; }
+            .tv-pop, .tv-pop.tv-pop-wide { left: 8px !important; right: 8px !important; top: auto !important; bottom: 76px !important; width: auto; max-height: 72dvh; }
+            body.field-on .tv-pop { bottom: 10px !important; }
+            #field-pano { top: 60px !important; }
+            #canvas-container.field-mode #compass-status, #canvas-container.field-mode.field-expert #compass-status { top: 64px; left: 10px !important; }
+            #qz-chip, #zone-toast { top: 62px; }
+            #reading-lens { top: 62px; }
+            #map-scalebar { top: 62px; bottom: auto; right: 10px; }
+            #map-credits { top: auto; bottom: 74px; left: 10px; right: auto; }
+            body.tv-card #map-credits { bottom: 8px; }
+            #bench-caption { bottom: 12px; }
+            #tv-hint { bottom: 124px; }
+            /* la scheda: pannello che sale dal basso, sopra la barra */
+            #sidebar-panel { left: 0; right: 0; top: auto; width: auto; max-height: none; bottom: 70px; border-radius: 22px 22px 0 0; background: #FFFDF8; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 58; }
+            body.field-on #sidebar-panel { bottom: 0; max-height: none; min-height: 0; }
+            body.tv-card #canvas-container { bottom: calc(var(--sheet-peek, 34dvh) + 70px); }
+            body.tv-card.field-on #canvas-container { bottom: var(--sheet-peek, 34dvh); }
+            #tv-card-pill { top: auto; bottom: 76px; right: 10px; }
+            body.field-on #tv-card-pill { bottom: 10px; }
+            #tv-card-close { top: 6px; }
+            #sidebar-panel > section { padding-top: 6px !important; }
+            /* strumenti: nascosti finché non li chiedi dal menu ⋯ */
+            body:not(.field-on):not(.tv-tools) #view-dock { display: none !important; }
+            body:not(.field-on) .dock { bottom: 76px; }
+            body.tv-card:not(.field-on) .dock { bottom: 10px; }
+            body:not(.field-on) .dock-pop { bottom: 136px; }
+            body.tv-card:not(.field-on) .dock-pop { bottom: 70px; }
+            body.tv-card #reading-lens, body.tv-card #reading-lens-cap { right: auto; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col bg-paper text-ink">
@@ -440,6 +579,62 @@
             </div>
         </div>
     </header>
+
+    <!-- TAVOLO UNICO: barra in alto -->
+    <div id="tv-top">
+        <button type="button" id="tv-brand" class="tv-glass" onclick="goHome()" title="Home" aria-label="Home: la bussola sul banco">
+            <span class="tv-logo"><svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><circle cx="20" cy="20" r="14.5" fill="none" stroke="#FAF7F0" stroke-opacity=".35"/><polygon points="20,6 23,20 17,20" fill="#D2471C"/><polygon points="20,34 23,20 17,20" fill="#FAF7F0"/><circle cx="20" cy="20" r="1.8" fill="#1F2A2E" stroke="#FAF7F0"/></svg></span><b>Bussola &amp; Cartografia</b>
+        </button>
+        <div id="tv-seg" class="tv-glass" role="group" aria-label="Carta o terreno">
+            <button type="button" id="tv-carta" class="is-on" onclick="tvMode('carta')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Carta</button>
+            <button type="button" id="tv-terreno" onclick="tvMode('terreno')"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Terreno</button>
+        </div>
+        <div id="tv-right">
+            <button type="button" id="tv-map-chip" class="tv-chip tv-glass tv-wide" onclick="tvTogglePop('map', this)" aria-haspopup="true" aria-expanded="false"><span class="tv-map-name">Solo bussola</span><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <button type="button" id="tv-decl-chip" class="tv-chip tv-glass tv-wide" onclick="tvTogglePop('decl', this)" aria-haspopup="true" aria-expanded="false" title="Declinazione">N mag <small id="tv-decl-val">spenta</small></button>
+        </div>
+    </div>
+
+    <!-- TAVOLO UNICO: azioni in basso -->
+    <div id="tv-bar" class="tv-glass" role="toolbar" aria-label="Azioni">
+        <button type="button" id="tv-a" onclick="tvPlace('A')" aria-label="Metti il punto A: dove sei"><i class="tv-ab" style="background:#2B5F8E">A</i><span class="tv-wide">Punto A</span></button>
+        <button type="button" id="tv-b" onclick="tvPlace('B')" aria-label="Metti il punto B: la meta"><i class="tv-ab" style="background:#D2471C">B</i><span class="tv-wide">Punto B</span></button>
+        <span class="tv-sep"></span>
+        <button type="button" id="tv-parti" onclick="tvParts()"><span class="tv-wide">Esplora le parti</span><span class="tv-narrow">Parti</span></button>
+        <button type="button" id="tv-quiz" onclick="tvQuiz()">Quiz</button>
+        <span class="tv-sep tv-narrow"></span>
+        <button type="button" id="tv-map-chip2" class="tv-narrow" onclick="tvTogglePop('map', this)" aria-haspopup="true" aria-expanded="false"><span class="tv-map-name">Carta</span><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button type="button" id="tv-more" class="tv-narrow" onclick="tvTogglePop('more', this)" aria-label="Altro: declinazione, regolazione fine, strumenti" aria-haspopup="true" aria-expanded="false"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+    </div>
+
+    <!-- TAVOLO UNICO: girarsi sul terreno -->
+    <div id="tv-turn" class="tv-glass" role="toolbar" aria-label="Girati">
+        <button type="button" onclick="turnField(-5)" aria-label="Gira a sinistra di 5 gradi">« 5°</button>
+        <button type="button" onclick="turnField(-1)" aria-label="Gira a sinistra di 1 grado">‹ 1°</button>
+        <span class="tv-sep"></span>
+        <button type="button" onclick="turnField(1)" aria-label="Gira a destra di 1 grado">1° ›</button>
+        <button type="button" onclick="turnField(5)" aria-label="Gira a destra di 5 gradi">5° »</button>
+    </div>
+
+    <!-- TAVOLO UNICO: menu e riquadri che si aprono dalle pastiglie -->
+    <div id="tv-pop-map" class="tv-pop tv-glass hidden" role="menu" aria-label="Carta">
+        <button type="button" class="tvm-item" data-map="btn-hide-map" onclick="hideMap(); tvClosePops()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>Solo bussola<small>sfondo neutro</small></button>
+        <button type="button" class="tvm-item" data-map="btn-map-baldo" onclick="loadMapPack('baldo'); tvClosePops()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Monte Baldo<small>10 km</small></button>
+        <button type="button" class="tvm-item" data-map="btn-map-cusna" onclick="loadMapPack('cusna'); tvClosePops()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Monte Cusna<small>10 km</small></button>
+        <div id="tvm-zones-wrap" class="hidden"><div class="tvm-k">Le mie zone <small>in questo browser</small></div><div id="tvm-zones"></div></div>
+        <div class="tvm-sep"></div>
+        <button type="button" class="tvm-item" onclick="tvClosePops(); openZoneModal()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuova zona<small>da OpenTopoMap</small></button>
+        <label class="tvm-item" id="tvm-upload" data-map="btn-map-upload" title="PNG, JPG o WebP, quadrata 1000×1000 px"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Carica un'immagine…<small>1000×1000</small></label>
+    </div>
+    <div id="tv-pop-decl" class="tv-pop tv-glass tv-pop-wide hidden" role="dialog" aria-label="Declinazione"></div>
+    <div id="tv-pop-angles" class="tv-pop tv-glass tv-pop-wide hidden" role="dialog" aria-label="Regolazione fine"></div>
+    <div id="tv-pop-more" class="tv-pop tv-glass hidden" role="menu" aria-label="Altro">
+        <button type="button" class="tvm-item" onclick="tvTogglePop('decl', document.getElementById('tv-more'))"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 20 16 5"/><path d="M9 20a7 7 0 0 0-1.8-4.6"/></svg>Declinazione<small id="tv-decl-val2">spenta</small></button>
+        <button type="button" class="tvm-item" onclick="tvTogglePop('angles', document.getElementById('tv-more'))"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Regolazione fine<small>rimetti a posto</small></button>
+        <button type="button" class="tvm-item" id="tvm-tools" onclick="tvToggleTools()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="tvm-tools-label">Mostra strumenti</span><small>scala, reticolo…</small></button>
+    </div>
+    <button type="button" id="tv-card-pill" class="tv-glass hidden" onclick="tvOpenCard()"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span id="tv-card-pill-label">Passi</span></button>
+    <div id="tv-hint" class="hidden" role="status" aria-live="polite"></div>
 
     <!-- Area Principale di Lavoro -->
     <main class="flex-grow w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -519,6 +714,9 @@
                     <button type="button" class="dock-btn" id="dock-reset" onclick="resetCompass()" aria-label="Rimetti la bussola a posto">
                         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l2.5 2.5"/></svg><span class="dock-tip">Rimetti a posto: dritta, al centro, dimensione predefinita</span>
                     </button>
+                    <button type="button" class="dock-btn" id="dock-angles" onclick="tvTogglePop('angles', this)" aria-label="Regolazione fine degli angoli" aria-expanded="false">
+                        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span class="dock-tip">Regolazione fine</span>
+                    </button>
                     <div id="view-toggles" class="dock-group">
                         <div class="dock-sep"></div>
                         <button type="button" class="dock-btn" id="btn-map-view" onclick="toggleMapView()" disabled aria-label="Vista intera della carta">
@@ -533,7 +731,7 @@
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7.5a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7H16" stroke-dasharray="3 2.5"/></svg><span class="dock-tip">Sentieri</span>
                         </label>
                         <label class="dock-btn" aria-label="Punti dei componenti">
-                            <input type="checkbox" id="toggle-hotspots" checked onchange="toggleHotspots(this.checked)" class="sr-only">
+                            <input type="checkbox" id="toggle-hotspots" onchange="toggleHotspots(this.checked)" class="sr-only">
                             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span class="dock-tip">Punti dei componenti</span>
                         </label>
                         <label class="dock-btn" aria-label="Coperchio a specchio">
@@ -875,6 +1073,7 @@
         <!-- COLONNA DI DESTRA: SCHEDA DIDATTICA E GUIDA INTERATTIVA -->
         <div id="sidebar-panel" class="lg:col-span-5 gap-5 flex flex-col transition-all-300">
             <div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-label="Allarga o riduci il pannello"><span></span></div>
+            <div class="tv-card-bar"><button type="button" id="tv-card-close" onclick="tvCloseCard()" title="Riduci" aria-label="Riduci la scheda"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 
             <!-- SEZIONE ESERCIZIO SULLA CARTA (azimut dalla carta in 2 passi) -->
             <section id="section-map-align" class="panel p-5 hidden">
@@ -1228,8 +1427,8 @@
                 </div>
             </section>
 
-            <!-- REGOLAZIONE ANGOLI (sempre visibile) -->
-            <section class="panel p-5">
+            <!-- REGOLAZIONE ANGOLI (riquadro "Regolazione fine") -->
+            <section id="section-angles" class="panel p-5">
                 <header class="mb-3 flex items-end justify-between gap-3">
                     <div>
                         <div class="eyebrow mb-1">Regolazione fine</div>
@@ -1440,6 +1639,7 @@
             setupInterface();
             if (currentTab === 'explore') enterBench();
             setupZones();
+            setupTavolo();
             requestAnimationFrame(animateFrame);
         }
 
@@ -1529,13 +1729,14 @@
         const FIELD_BACK_LABELS = { 'map-align': ['Torna alla carta', 'Carta'], explore: ["Torna all'anatomia", 'Anatomia'], calc: ['Torna alla declinazione', 'Declinazione'] };
 
         function switchTab(tabId) {
+            if (tabId === 'calc') { tvTogglePop('decl', document.getElementById(isPhone() ? 'tv-more' : 'tv-decl-chip'), true); return; }
+            tvCardHidden = false;
             if (typeof guideForTab === 'function') setTimeout(() => guideForTab(tabId), 0);
             if (tabId === 'field' && currentTab && currentTab !== 'field') fieldReturnTab = currentTab;
             currentTab = tabId;
             document.body.classList.toggle('field-on', tabId === 'field');
             document.getElementById('section-explore').classList.add('hidden');
             document.getElementById('section-map-align').classList.add('hidden');
-            document.getElementById('section-calc').classList.add('hidden');
             document.getElementById('section-field').classList.add('hidden');
 
             ['explore', 'map-align', 'field', 'calc'].forEach(t => {
@@ -1543,7 +1744,7 @@
                 if (btn) btn.classList.toggle('is-active', t === tabId);
             });
             document.querySelectorAll('.tabbar [data-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.tab === tabId));
-            closeDockPops();
+            closeDockPops(); tvClosePops();
 
             if (tabId === 'explore') {
                 document.getElementById('section-explore').classList.remove('hidden');
@@ -1552,8 +1753,6 @@
                 updateExerciseProgress();
             } else if (tabId === 'field') {
                 document.getElementById('section-field').classList.remove('hidden');
-            } else if (tabId === 'calc') {
-                document.getElementById('section-calc').classList.remove('hidden');
             }
 
             if (tabId !== 'field') exitFieldMode();
@@ -1561,6 +1760,7 @@
             if (tabId !== 'map-align') setReadingLens(false);
             if (tabId === 'field') enterFieldMode();
             if (tabId === 'explore') enterBench();
+            tvSync();
         }
 
         // =====================================================================
@@ -1606,7 +1806,7 @@
             setBenchPose();
             updateScaleControls();
             toggleHotspots(true);
-            cartographySvg.setAttribute('viewBox', '0 0 1000 1000');
+            cartographySvg.setAttribute('viewBox', tvFitBox([0, 0, 1000, 1000]).join(' '));
             applyRotations();
             updateCachedCTM();
             if (selectedPartId !== null) focusBenchPart(selectedPartId, false);
@@ -1666,7 +1866,7 @@
             const dim = document.getElementById('bench-dim');
             ['bench-hole', 'bench-ring'].forEach(k => { const c = document.getElementById(k); c.setAttribute('cx', gx); c.setAttribute('cy', gy); c.setAttribute('r', r); });
             dim.style.display = '';
-            const target = [gx - w / 2, gy - w / 2, w, w];
+            const target = tvFitBox([gx - w / 2, gy - w / 2, w, w]);
             if (animate) animateViewBox(target); else { cartographySvg.setAttribute('viewBox', target.join(' ')); updateCachedCTM(); }
             let cap = document.getElementById('bench-caption');
             if (!cap) {
@@ -1688,7 +1888,8 @@
             if (cap) cap.classList.add('hidden');
             document.getElementById('interaction-tip').classList.remove('benched-hidden');
             if (!benchMode) return;
-            if (animate) animateViewBox([0, 0, 1000, 1000]); else { cartographySvg.setAttribute('viewBox', '0 0 1000 1000'); updateCachedCTM(); }
+            const whole = tvFitBox([0, 0, 1000, 1000]);
+            if (animate) animateViewBox(whole); else { cartographySvg.setAttribute('viewBox', whole.join(' ')); updateCachedCTM(); }
         }
 
         // =====================================================================
@@ -1722,6 +1923,7 @@
                 quizClearCanvas();
                 document.getElementById('canvas-container').classList.remove('quiz-on', 'quiz-expert');
             }
+            tvCardHidden = false; tvSync();
         }
 
         function quizStart(level) {
@@ -2866,53 +3068,30 @@
 
         // Home = Anatomia, senza ricaricare: carta, punti A/B e zone restano come sono
         function goHome() {
-            if (isWorkspaceMaximized) toggleWorkspaceMaximize();
             const zm = document.getElementById('zone-modal');
             if (zm && !zm.classList.contains('hidden')) closeZoneModal();
             if (typeof closeZonesPop === 'function') closeZonesPop();
-            closeDockPops();
+            closeDockPops(); tvClosePops();
             closeDetails();
             switchTab('explore');
+            if (anatomyMode === 'quiz') setAnatomyMode('esplora');
+            tvCardHidden = false; tvSync();
             if (window.collapseSheet) window.collapseSheet();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function toggleWorkspaceMaximize() {
-            isWorkspaceMaximized = !isWorkspaceMaximized;
-            document.body.classList.toggle('is-maximized', isWorkspaceMaximized);
-
-            const workspace  = document.getElementById('workspace-panel');
-            const sidebar    = document.getElementById('sidebar-panel');
-            const header     = document.getElementById('main-header');
-            const container  = document.getElementById('canvas-container');
-            const maxBtnText = document.getElementById('max-btn-text');
-            const maxBtnIcon = document.getElementById('max-btn-icon');
-
-            if (isWorkspaceMaximized) {
-                workspace.className = "lg:col-span-9 panel p-3 flex flex-col items-center justify-between relative transition-all-300";
-                sidebar.className   = "lg:col-span-3 gap-5 flex flex-col transition-all-300";
-                header.classList.add('hidden');
-                container.style.height = "calc(100vh - 64px)";
-                maxBtnText.textContent = "Ripristina layout";
-                maxBtnIcon.innerHTML = ICON_COLLAPSE;
-                // Nascondi sezioni verbose, mantieni esercizio e slider
-                document.getElementById('section-explore').classList.add('hidden');
-                document.getElementById('section-calc').classList.add('hidden');
-            } else {
-                workspace.className = "lg:col-span-7 panel p-3 flex flex-col items-center justify-between relative transition-all-300";
-                sidebar.className   = "lg:col-span-5 gap-5 flex flex-col transition-all-300";
-                header.classList.remove('hidden');
-                container.style.height = "680px";
-                maxBtnText.textContent = "Ingrandisci area";
-                maxBtnIcon.innerHTML = ICON_EXPAND;
-                // Ripristina visibilità sezioni in base al tab corrente
-                switchTab(currentTab);
-            }
-            document.getElementById('btn-maximize').setAttribute('aria-label', maxBtnText.textContent);
-            closeDockPops();
-            if (fieldMode) requestAnimationFrame(() => { layoutFieldCompass(); renderFieldPanorama(); });
-            else requestAnimationFrame(() => applyMapView());
+            const d = document;
+            if (d.fullscreenElement) d.exitFullscreen().catch(() => {});
+            else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {});
         }
+        document.addEventListener('fullscreenchange', () => {
+            isWorkspaceMaximized = !!document.fullscreenElement;
+            const label = isWorkspaceMaximized ? 'Esci dallo schermo intero' : 'Schermo intero';
+            document.getElementById('max-btn-text').textContent = label;
+            document.getElementById('max-btn-icon').innerHTML = isWorkspaceMaximized ? ICON_COLLAPSE : ICON_EXPAND;
+            document.getElementById('btn-maximize').setAttribute('aria-label', label);
+        });
 
         // GESTIONE TOGGLE: HOTSPOTS E SPECCHIO
         function toggleHotspots(visible) {
@@ -3041,6 +3220,7 @@
                 placingPoint = null;
                 cartographySvg.classList.remove('cursor-crosshair');
                 cartographySvg.classList.add('cursor-grab');
+                tvSync();
                 return;
             }
 
@@ -3257,9 +3437,11 @@
                 hint.textContent = `Clicca sulla mappa per posizionare il punto ${label}`;
                 hint.classList.remove('hidden');
             }
+            tvSync();
         }
 
         function placePoint(label, x, y) {
+            tvCardHidden = false;
             const isA = label === 'A';
             if (isA) { pointA = { x, y }; } else { pointB = { x, y }; }
 
@@ -3285,6 +3467,7 @@
             const hint = document.getElementById('interaction-tip');
             if (hint) hint.classList.add('hidden');
             updateExerciseProgress();
+            tvSync();
         }
 
         function resetPoints() {
@@ -3296,6 +3479,7 @@
             const panel = document.getElementById('route-azimuth-panel');
             if (panel) panel.classList.add('hidden');
             updateExerciseProgress();
+            tvSync();
         }
 
         // AGGIORNAMENTO STATO E VALUTAZIONE ESERCIZIO (AZIMUT IN 2 PASSI)
@@ -3668,6 +3852,7 @@
             });
             const lbl = document.getElementById('my-zones-label');
             if (lbl) lbl.textContent = zoneId && MAP_PACKS[zoneId] ? MAP_PACKS[zoneId].name : 'Le mie zone';
+            tvMapChanged(zoneId ? 'btn-map-zona-' + zoneId.slice(5) : activeId, zoneId);
             // su telefono la barra scorre: tiene in vista la carta attiva
             const el = document.getElementById(activeId), seg = el && el.closest('.seg');
             if (seg && seg.scrollWidth > seg.clientWidth) {
@@ -3760,7 +3945,7 @@
 
         const GUIDES = {
             intro: { label: 'Guida', steps: [
-                { title: 'Benvenuto nella bussola', text: 'Questa è una bussola da escursionismo con specchio. In quattro mosse impari a muoverla; poi le schede ti portano agli esercizi sulla carta e sul terreno.' },
+                { title: 'Benvenuto nella bussola', text: 'Questa è una bussola da escursionismo con specchio. In quattro mosse impari a muoverla; poi i comandi del tavolo ti portano agli esercizi sulla carta e sul terreno.' },
                 { title: 'Sposta la bussola', text: 'Tocca la <b>base trasparente</b>, sotto la ghiera, e trascinala dove vuoi.',
                   holes: () => [compassRect(-135, 128, 135, 248)], tryIt: 'Prova: trascina la base', tryOk: 'Bussola spostata',
                   check: b => Math.hypot(compassX - b.x, compassY - b.y) > 25, ok: () => 'La bussola segue il dito. Sulla carta la sposterai per appoggiarla tra due punti.' },
@@ -3770,16 +3955,18 @@
                 { title: 'Gira tutta la bussola', text: 'Trascina la <b>parte alta della base</b>, sopra la ghiera, con un movimento circolare: ruota tutta la bussola.',
                   holes: () => [compassRect(-135, -215, 135, -124)], tryIt: 'Prova: gira la bussola di almeno 20°', tryOk: 'Bussola girata',
                   check: b => angularDiff(bodyRotation, b.body) >= 20, ok: () => 'Così orienti la freccia di direzione verso la meta.' },
-                { title: 'Strumenti e schede', last: true,
-                  text: () => `<b>Icone ${isPhone() ? 'sopra il pannello' : 'a sinistra'}:</b> trasparenza della base, dimensione, rimetti a posto, ingrandisci.<br><br><b>Schede ${isPhone() ? 'in basso' : 'in alto'}:</b><br>· <b>Carta</b>: ricavi l'azimut tra due punti<br>· <b>Terreno</b>: ti giri finché la bussola ti porta alla meta<br>· <b>Declinazione</b>: Nord vero e Nord magnetico<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.${isPhone() ? '<br><br><b>Installala sul telefono</b> e funziona anche senza rete: su Android dal menu del browser «Installa app», su iPhone in Safari Condividi → «Aggiungi alla schermata Home».' : ''}`,
-                  holes: () => [elRect(document.getElementById('view-dock'), 6, 22), isPhone() ? elRect(document.querySelector('nav.tabbar'), 2, 16) : elRect(document.getElementById('header-right'), 6, 22)] }
+                { title: 'I comandi del tavolo', last: true,
+                  text: () => isPhone()
+                    ? `<b>In alto:</b> <b>Carta</b> e <b>Terreno</b>, per passare dalla carta al panorama.<br><br><b>In basso:</b> i punti <b>A</b> e <b>B</b> per ricavare un azimut, <b>Parti</b> e <b>Quiz</b>, la carta da usare e <b>⋯</b> per declinazione, regolazione fine e strumenti.<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.<br><br><b>Installala sul telefono</b> e funziona anche senza rete: su Android dal menu del browser «Installa app», su iPhone in Safari Condividi → «Aggiungi alla schermata Home».`
+                    : `<b>In alto:</b> <b>Carta</b> e <b>Terreno</b>, la carta da usare e la declinazione (<b>N mag</b>).<br><br><b>In basso:</b> i punti <b>A</b> e <b>B</b> per ricavare un azimut sulla carta, <b>Esplora le parti</b> e il <b>Quiz</b>.<br><br><b>A sinistra:</b> trasparenza della base, dimensione, rimetti a posto, regolazione fine.<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.`,
+                  holes: () => [elRect(document.getElementById('tv-seg'), 6, 26), elRect(document.getElementById('tv-right'), 6, 26), elRect(document.getElementById('tv-bar'), 6, 24),
+                                isPhone() ? null : elRect(document.getElementById('view-dock'), 6, 22)].filter(Boolean) }
             ] },
             carta: { label: 'Esercizio sulla carta', steps: [
-                { title: 'Scegli una carta', text: "Scegli <b>Monte Baldo</b> o <b>Monte Cusna</b>, crea una tua zona con <b>Le mie zone</b> oppure carica una tua carta. Le righe del reticolo sono il Nord della carta.",
-                  holes: () => [elRect(document.getElementById('map-toolbar'), 6, 20)] },
-                { title: 'Metti i due punti', last: true, text: "Premi <b>Posiziona A</b> e tocca la carta dove ti trovi, poi <b>Posiziona B</b> sulla meta. L'app traccia la linea A→B: su quella appoggi il bordo della bussola, poi segui i passi.",
-                  start: () => showInSheet(document.getElementById('btn-place-a')),
-                  holes: () => [elRect(document.getElementById('btn-place-a') && document.getElementById('btn-place-a').parentElement)] }
+                { title: 'Scegli una carta', text: "Da qui scegli <b>Monte Baldo</b> o <b>Monte Cusna</b>, crea una <b>Nuova zona</b> oppure carica una tua carta. Le righe blu del reticolo puntano al Nord della carta.",
+                  holes: () => [elRect(document.getElementById(isPhone() ? 'tv-map-chip2' : 'tv-map-chip'), 6, 22)] },
+                { title: 'Metti i due punti', last: true, text: "Premi <b>A</b> e tocca la carta dove ti trovi, poi <b>B</b> sulla meta. L'app traccia la linea A→B: su quella appoggi il bordo della bussola, poi segui i passi nella scheda che compare.",
+                  holes: () => [elRect(document.getElementById('tv-a'), 4, 14), elRect(document.getElementById('tv-b'), 4, 14)] }
             ] },
             terreno: { label: 'Sul Terreno', steps: [
                 { title: 'Imposta la rotta', text: "Qui trovi la <b>rotta da seguire</b>. Gira la ghiera della bussola che tieni in mano finché sotto la linea di indice leggi quel valore.",
@@ -4069,6 +4256,9 @@
             const az = ((parseInt(inp.value) || 0) % 360 + 360) % 360;
             document.getElementById('calc-result').textContent = `${((az - Dr) % 360 + 360) % 360}°`;
             renderExDecl();
+            const chipTxt = on && info ? `${Math.abs(Dr)}° ${Dr >= 0 ? 'E' : 'O'}` : 'spenta';
+            ['tv-decl-val', 'tv-decl-val2'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = chipTxt; });
+            document.getElementById('tv-decl-chip').classList.toggle('is-on', !!(on && info));
         }
 
         // Riga sotto "Esercizio completato"
@@ -4092,6 +4282,202 @@
             const mapInput = document.getElementById('calc-map-bearing');
             if (mapInput) mapInput.oninput = renderDecl;
             renderDecl();
+        }
+
+        // =====================================================================
+        // TAVOLO UNICO: barra in alto (Carta / Terreno, carta, declinazione),
+        // azioni in basso, scheda che compare quando serve, riquadri a comparsa
+        // =====================================================================
+        let tvCardHidden = false;      // la scheda ridotta con "–"
+        let tvActiveMap = 'btn-hide-map';
+        let tvPendingPlace = null;     // A o B da mettere appena scelta una carta
+        let tvPopAnchor = null, tvCardWasOpen = null;
+        const tvEl = id => document.getElementById(id);
+
+        function tvCardWanted() {
+            if (currentTab === 'field' || currentTab === 'explore') return true;
+            return currentTab === 'map-align' && !!(pointA || pointB);
+        }
+
+        function tvSync() {
+            if (!tvEl('tv-bar')) return;
+            const field = currentTab === 'field', ex = currentTab === 'explore', quizOn = ex && anatomyMode === 'quiz';
+            const set = (id, on) => { const b = tvEl(id); if (b) { b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } };
+            set('tv-carta', !field); set('tv-terreno', field);
+            set('tv-a', placingPoint === 'A'); set('tv-b', placingPoint === 'B');
+            set('tv-parti', ex && !quizOn); set('tv-quiz', quizOn);
+            document.body.classList.toggle('field-on', field);
+            document.body.classList.toggle('tv-placing', !!placingPoint);
+            if (placingPoint) tvShowHint(`Tocca la carta dove va il punto ${placingPoint}${isPhone() ? '' : ' · Esc per annullare'}`);
+            else if (!tvPendingPlace) tvShowHint(null);
+            // la scheda
+            const wanted = tvCardWanted(), open = wanted && !tvCardHidden;
+            document.body.classList.toggle('tv-card', open);
+            tvEl('tv-card-pill').classList.toggle('hidden', !(wanted && !open));
+            tvEl('tv-card-pill-label').textContent = field ? 'Rotta' : quizOn ? 'Quiz' : ex ? 'Componenti' : 'Passi';
+            if (tvCardWasOpen !== null && tvCardWasOpen !== open) requestAnimationFrame(() => isPhone() ? window.dispatchEvent(new Event('resize')) : tvRefitBench());
+            tvCardWasOpen = open;
+        }
+
+        function tvShowHint(text) {
+            const h = tvEl('tv-hint');
+            if (!h) return;
+            h.textContent = text || '';
+            h.classList.toggle('hidden', !text);
+        }
+
+        function tvCloseCard() { tvCardHidden = true; if (isPhone() && window.collapseSheet) window.collapseSheet(); tvSync(); }
+        function tvOpenCard() { tvCardHidden = false; tvSync(); }
+
+        function tvMode(m) {
+            tvClosePops();
+            if (m === 'terreno') { if (currentTab !== 'field') switchTab('field'); }
+            else if (currentTab === 'field') leaveField();
+        }
+
+        function tvCancelPlacing() {
+            if (!placingPoint && !tvPendingPlace) return;
+            placingPoint = null; tvPendingPlace = null;
+            cartographySvg.classList.remove('cursor-crosshair');
+            cartographySvg.classList.add('cursor-grab');
+            const tip = tvEl('interaction-tip'); if (tip) tip.classList.add('hidden');
+            tvShowHint(null);
+            tvSync();
+        }
+
+        function tvPlace(label) {
+            if (placingPoint === label) { tvCancelPlacing(); return; }
+            tvClosePops();
+            if (currentTab !== 'map-align') switchTab('map-align');
+            if (tvActiveMap === 'btn-hide-map') {
+                // senza carta non ha senso: prima si sceglie dove
+                tvPendingPlace = label;
+                tvTogglePop('map', tvEl(isPhone() ? 'tv-map-chip2' : 'tv-map-chip'), true);
+                tvShowHint(`Scegli una carta, poi metti il punto ${label}`);
+                return;
+            }
+            startPlacingPoint(label);
+        }
+
+        function tvParts() {
+            tvClosePops();
+            if (currentTab === 'explore' && anatomyMode !== 'quiz') { switchTab('map-align'); return; }
+            if (currentTab !== 'explore') switchTab('explore');
+            if (anatomyMode === 'quiz') setAnatomyMode('esplora');
+            tvCardHidden = false; tvSync();
+        }
+
+        function tvQuiz() {
+            tvClosePops();
+            if (currentTab === 'explore' && anatomyMode === 'quiz') { setAnatomyMode('esplora'); return; }
+            if (currentTab !== 'explore') switchTab('explore');
+            setAnatomyMode('quiz');
+        }
+
+        // nome della carta sulle pastiglie
+        function tvMapName(short) {
+            const id = tvActiveMap || '';
+            if (id === 'btn-hide-map') return short ? 'Carta' : 'Solo bussola';
+            if (id === 'btn-map-baldo') return short ? 'Baldo' : 'Monte Baldo';
+            if (id === 'btn-map-cusna') return short ? 'Cusna' : 'Monte Cusna';
+            if (id === 'btn-map-upload') return 'Carta tua';
+            if (id.startsWith('btn-map-zona-')) { const z = MAP_PACKS[id.slice(8)]; return z ? z.name : 'Zona'; }
+            return 'Carta';
+        }
+        function tvMapChanged(id) {
+            tvActiveMap = id || 'btn-hide-map';
+            const a = tvEl('tv-map-chip'), b = tvEl('tv-map-chip2');
+            if (a) { a.querySelector('.tv-map-name').textContent = tvMapName(false); a.title = tvMapName(false); }
+            if (b) b.querySelector('.tv-map-name').textContent = tvMapName(true);
+            if (tvPendingPlace && tvActiveMap !== 'btn-hide-map') {
+                const label = tvPendingPlace; tvPendingPlace = null;
+                setTimeout(() => { if (currentTab === 'map-align') startPlacingPoint(label); }, 150);
+            }
+        }
+
+        // riquadri a comparsa: carta, declinazione, regolazione fine, altro (telefono)
+        function tvClosePops() {
+            document.querySelectorAll('.tv-pop').forEach(p => p.classList.add('hidden'));
+            document.body.classList.remove('tv-wide-pop');
+            if (tvPopAnchor) { tvPopAnchor.classList.remove('is-open'); tvPopAnchor.setAttribute('aria-expanded', 'false'); tvPopAnchor = null; }
+        }
+
+        function tvTogglePop(name, anchor, forceOpen) {
+            const pop = tvEl('tv-pop-' + name);
+            const open = forceOpen || pop.classList.contains('hidden') || tvPopAnchor !== anchor;
+            closeDockPops(); tvClosePops();
+            if (!open) return;
+            if (name === 'map') {
+                renderZonesList();
+                tvEl('tvm-zones-wrap').classList.toggle('hidden', !savedZones().length);
+                pop.querySelectorAll('[data-map]').forEach(it => it.classList.toggle('is-on', it.dataset.map === tvActiveMap));
+            }
+            if (name === 'decl') renderDecl();
+            document.body.classList.toggle('tv-wide-pop', pop.classList.contains('tv-pop-wide'));
+            pop.classList.remove('hidden');
+            if (anchor) { tvPopAnchor = anchor; anchor.classList.add('is-open'); anchor.setAttribute('aria-expanded', 'true'); }
+            if (isPhone() || !anchor) { pop.style.left = pop.style.top = ''; return; }
+            const r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+            if (r.left + r.width / 2 < window.innerWidth / 3) {      // dalle icone a sinistra: si apre a destra
+                pop.style.left = (r.right + 12) + 'px';
+                pop.style.top = Math.max(84, Math.min(window.innerHeight - h - 16, r.top - 16)) + 'px';
+            } else {                                               // dalle pastiglie in alto: si apre sotto
+                pop.style.left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w)) + 'px';
+                pop.style.top = (r.bottom + 10) + 'px';
+            }
+        }
+
+        function tvToggleTools() {
+            const on = document.body.classList.toggle('tv-tools');
+            tvEl('tvm-tools-label').textContent = on ? 'Nascondi strumenti' : 'Mostra strumenti';
+            tvClosePops();
+        }
+
+        // Sul banco la bussola sta nello spazio libero: sotto la barra in alto, sopra quella in basso, a sinistra della scheda
+        function tvFitBox(b) {
+            const cc = document.getElementById('canvas-container').getBoundingClientRect();
+            const W = cc.width, H = cc.height;
+            const card = document.body.classList.contains('tv-card');
+            const f = isPhone() ? { L: 6, T: 62, R: 6, B: 10 } : { L: 84, T: 78, R: card ? 412 : 84, B: 86 };
+            const fw = W - f.L - f.R, fh = H - f.T - f.B;
+            if (fw < 80 || fh < 80) return b;
+            const sc = Math.min(fw / b[2], fh / b[3]);
+            const ox = f.L + (fw - b[2] * sc) / 2, oy = f.T + (fh - b[3] * sc) / 2;
+            return [b[0] - ox / sc, b[1] - oy / sc, W / sc, H / sc];
+        }
+        function tvRefitBench() {
+            if (!benchMode || fieldMode) return;
+            if (benchFocusId !== null) focusBenchPart(benchFocusId, false);
+            else { cartographySvg.setAttribute('viewBox', tvFitBox([0, 0, 1000, 1000]).join(' ')); updateCachedCTM(); }
+        }
+
+        function setupTavolo() {
+            window.addEventListener('resize', () => requestAnimationFrame(tvRefitBench));
+            // i contenuti di sempre, spostati nei riquadri nuovi
+            const calc = tvEl('section-calc'); calc.classList.remove('hidden'); tvEl('tv-pop-decl').appendChild(calc);
+            tvEl('tv-pop-angles').appendChild(tvEl('section-angles'));
+            tvEl('tvm-zones').appendChild(tvEl('zones-list'));
+            const up = tvEl('map-upload-input'); tvEl('tvm-upload').appendChild(up);
+            up.addEventListener('change', () => tvClosePops());
+            tvEl('tv-right').appendChild(tvEl('help-btn'));
+            if (!document.documentElement.requestFullscreen) tvEl('btn-maximize').style.display = 'none';
+            const ml = tvEl('max-btn-text'); if (ml) ml.textContent = 'Schermo intero';
+            tvEl('btn-maximize').setAttribute('aria-label', 'Schermo intero');
+            // clic fuori: si chiudono i riquadri
+            document.addEventListener('pointerdown', e => {
+                if (!tvPopAnchor && !document.querySelector('.tv-pop:not(.hidden)')) return;
+                if (e.target.closest('.tv-pop, #tv-map-chip, #tv-map-chip2, #tv-decl-chip, #tv-more, #dock-angles')) return;
+                tvClosePops();
+            }, true);
+            document.addEventListener('keydown', e => {
+                if (e.key !== 'Escape' || (typeof guide !== 'undefined' && guide)) return;
+                tvClosePops();
+                tvCancelPlacing();
+            });
+            window.addEventListener('resize', () => { if (tvPopAnchor && !isPhone()) tvClosePops(); });
+            tvMapChanged(tvActiveMap);
+            renderDecl();
+            tvSync();
         }
     </script>
 
@@ -4595,6 +4981,7 @@
         }
 
         function closeZonesPop() {
+            tvClosePops();
             document.getElementById('zones-pop').classList.add('hidden');
             document.getElementById('btn-my-zones').setAttribute('aria-expanded', 'false');
         }
