@@ -16,8 +16,11 @@ Tailwind) e `sw.js` (copia per l'uso senza rete, con la nuova versione che fa co
 
 ## 3. Nuovi contenuti didattici
 
-- [ ] **"Dove sono?" (triangolazione):** sul terreno si prende l'azimut di due riferimenti veri,
-      si riportano sulla carta, dove le linee si incrociano lì sei tu.
+- [ ] **In attesa — "Dove sono?" (triangolazione).** L'app mette in un punto nascosto della carta; sul terreno
+      si prende l'azimut di due riferimenti veri (cima, rifugio), sulla carta si tracciano le linee all'indietro
+      (azimut + 180°) e dove si incrociano lì sei tu; l'app dice di quanti metri si è sbagliato.
+      Due versioni possibili: completa (terreno + carta) o semplice (solo carta, i due azimut li dà l'app).
+      Solo su carte con i luoghi veri (Baldo, Cusna, zone create). Da decidere quale fare.
 
 ## Fatto
 
