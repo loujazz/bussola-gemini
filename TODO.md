@@ -25,6 +25,7 @@ Netlify è scollegato dal repository.
 
 ## Fatto
 
+- [x] Esercizio sulla carta in tre passi: il passo 3 "Leggi l'azimut" spiega dove leggere; a passi 1 e 2 fatti compaiono un segno arancione sotto la linea di indice e una lente che mostra la ghiera ingrandita. Ghiera con tacche ogni 2° e numeri ogni 20°.
 - [x] Quiz sull'anatomia (Anatomia → Quiz): 10 domande "Dov'è?", "Cos'è questo?", "A cosa serve?", livelli Base ed Esperto, record nel browser, "Rivedi" sugli errori.
 - [x] Pannello di aggiornamento: pulsanti Aggiorna/Apri per prova e sito vero, novità da caricare, registro.
 - [x] Netlify scollegato; `main` allineato al branch di lavoro e al sito.
