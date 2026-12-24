@@ -170,6 +170,31 @@
 
         /* Schede di navigazione: in alto su schermi grandi, in basso su telefono */
         .tabbar { display: none; }
+        /* Guida al primo avvio */
+        #gd-ov { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+        .gd-ring { position: fixed; z-index: 301; border: 2.5px solid #F59E0B; pointer-events: none; box-shadow: 0 0 0 6px rgba(245,158,11,.18); transition: border-color .2s; }
+        .gd-ring.ok { border-color: #2E6B4F; box-shadow: 0 0 0 6px rgba(46,107,79,.18); }
+        #gd-bub { position: fixed; z-index: 302; width: 340px; max-width: calc(100vw - 24px); background: #FFFDF8; border-radius: 20px; padding: 18px 18px 14px;
+                  box-shadow: 0 18px 44px rgba(20,28,30,.35); color: #1F2A2E; transition: background .25s; }
+        #gd-bub.ok { background: #E4EFE7; }
+        #gd-bub .gd-step { font: 600 11px 'IBM Plex Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: #D2471C; }
+        #gd-bub.ok .gd-step { color: #2E6B4F; }
+        #gd-bub .gd-t { font: 600 19px/1.25 Fraunces, Georgia, serif; margin: 6px 0; }
+        #gd-bub .gd-p { font-size: 14px; line-height: 1.5; color: #3D4643; }
+        #gd-bub .gd-try { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #2B5F8E; background: #EAF0F6; border-radius: 999px; padding: 5px 11px; }
+        #gd-bub.ok .gd-try { color: #1E4D37; background: #D3E6DA; }
+        #gd-bub .gd-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 10px; }
+        #gd-bub .gd-dots { display: flex; gap: 6px; }
+        #gd-bub .gd-dots i { width: 7px; height: 7px; border-radius: 9px; background: #DCD2BF; }
+        #gd-bub .gd-dots i.on { background: #1F2A2E; width: 18px; }
+        #gd-bub .gd-skip { font-size: 13px; color: #6A6F66; font-weight: 500; padding: 6px 2px; }
+        #gd-bub .gd-skip:hover { color: #1F2A2E; }
+        #gd-bub .gd-next { background: #1F2A2E; color: #FAF7F0; border-radius: 14px; padding: 10px 16px; font-weight: 600; font-size: 14px; }
+        #gd-bub .gd-tail { position: absolute; width: 16px; height: 16px; background: inherit; transform: rotate(45deg); }
+        .guide-on [id^="hotspot-"] { display: none; }
+        #help-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 999px; background: #FFFDF8;
+                    border: 1.5px solid #DCD2BF; font-weight: 700; font-size: 15px; color: #1F2A2E; }
+        #help-btn:hover { border-color: #1F2A2E; }
 
         /* Chip di stato */
         .chip.hidden { display: none; }
@@ -273,6 +298,8 @@
         @media (max-width: 639px) {
             #main-header { padding-top: 8px; padding-bottom: 8px; }
             #main-header nav, #main-header p, body > footer { display: none; }
+            #header-right { display: contents; }
+            #help-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); }
             main { padding: 8px 8px 0 !important; }
             #workspace-panel { padding: 0 !important; min-height: 0 !important; border-radius: 18px; overflow: hidden; }
             #canvas-container { height: calc(100dvh - 60px - 64px - var(--sheet-peek, 34dvh) - 2px) !important; border-radius: 18px; }
@@ -413,6 +440,7 @@
             </div>
 
             <!-- Selettore modalità -->
+            <div id="header-right" class="flex items-center gap-2.5 max-w-full">
             <nav class="seg max-w-full" aria-label="Modalità">
                 <button onclick="switchTab('explore')" id="tab-btn-explore" class="tab is-active">
                     Anatomia Bussola
@@ -427,6 +455,8 @@
                     Declinazione
                 </button>
             </nav>
+            <button type="button" id="help-btn" onclick="guideRestart()" title="Rivedi la guida" aria-label="Rivedi la guida">?</button>
+            </div>
         </div>
     </header>
 
@@ -1074,7 +1104,7 @@
                     </ol>
 
                     <!-- Comandi di rotazione -->
-                    <div>
+                    <div data-guide="girati">
                         <div class="flex justify-between items-baseline mb-1.5">
                             <span class="text-[12.5px] font-medium text-muted">Girati</span>
                             <span class="text-[11px] text-faint">o trascina l'orizzonte · tasti ← →</span>
@@ -1518,6 +1548,7 @@
         const FIELD_BACK_LABELS = { 'map-align': ['Torna alla carta', 'Carta'], explore: ["Torna all'anatomia", 'Anatomia'], calc: ['Torna alla declinazione', 'Declinazione'] };
 
         function switchTab(tabId) {
+            if (typeof guideForTab === 'function') setTimeout(() => guideForTab(tabId), 0);
             if (tabId === 'field' && currentTab && currentTab !== 'field') fieldReturnTab = currentTab;
             currentTab = tabId;
             document.body.classList.toggle('field-on', tabId === 'field');
@@ -3683,6 +3714,188 @@
             setActiveMapButton('btn-hide-map');
             updateStatus(`<span class="dot bg-forest"></span> Pronto`);
         }
+
+        // ---------------------------------------------------------------
+        // GUIDA AL PRIMO AVVIO: fumetti con la parte di cui si parla illuminata
+        // ---------------------------------------------------------------
+        const GUIDE_KEY = 'bussola-guida';
+        const guideSeen = k => { try { return !!JSON.parse(localStorage.getItem(GUIDE_KEY) || '{}')[k]; } catch (e) { return false; } };
+        function guideMark(keys, val = true) {
+            let o = {}; try { o = JSON.parse(localStorage.getItem(GUIDE_KEY) || '{}'); } catch (e) {}
+            keys.forEach(k => { o[k] = val; }); try { localStorage.setItem(GUIDE_KEY, JSON.stringify(o)); } catch (e) {}
+        }
+        const isPhone = () => window.innerWidth < 640;
+        // rettangolo (in pixel dello schermo) di un riquadro in coordinate della bussola
+        function compassRect(x0, y0, x1, y1) {
+            const m = document.getElementById('compass-main-body').getScreenCTM();
+            const pts = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+            const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+            return { x: Math.min(...xs) - 8, y: Math.min(...ys) - 8, w: Math.max(...xs) - Math.min(...xs) + 16, h: Math.max(...ys) - Math.min(...ys) + 16, rx: 22 };
+        }
+        function compassCircle(r) {
+            const m = document.getElementById('compass-main-body').getScreenCTM();
+            return { cx: m.e, cy: m.f, r: r * Math.hypot(m.a, m.b) };
+        }
+        function elRect(el, pad = 8, rx = 18) {
+            if (!el) return null;
+            const b = el.getBoundingClientRect();
+            if (!b.width && !b.height) return null;
+            return { x: b.left - pad, y: b.top - pad, w: b.width + 2 * pad, h: b.height + 2 * pad, rx };
+        }
+        const readingNow = () => Math.round(((360 - bezelRotation % 360) + 360) % 360) % 360;
+        // su telefono le parti nel pannello in basso vanno mostrate prima di illuminarle
+        function showInSheet(el) {
+            if (!el || !isPhone()) return;
+            if (window.expandSheet) window.expandSheet();
+            setTimeout(() => { const sh = document.getElementById('sidebar-panel'); sh.scrollTop += el.getBoundingClientRect().top - sh.getBoundingClientRect().top - 60; }, 320);
+        }
+
+        const GUIDES = {
+            intro: { label: 'Guida', steps: [
+                { title: 'Benvenuto nella bussola', text: 'Questa è una bussola da escursionismo con specchio. In quattro mosse impari a muoverla; poi le schede ti portano agli esercizi sulla carta e sul terreno.' },
+                { title: 'Sposta la bussola', text: 'Tocca la <b>base trasparente</b>, sotto la ghiera, e trascinala dove vuoi.',
+                  holes: () => [compassRect(-135, 128, 135, 248)], tryIt: 'Prova: trascina la base', tryOk: 'Bussola spostata',
+                  check: b => Math.hypot(compassX - b.x, compassY - b.y) > 25, ok: () => 'La bussola segue il dito. Sulla carta la sposterai per appoggiarla tra due punti.' },
+                { title: 'Gira la ghiera', text: "Trascina sull'<b>anello graduato</b> con un movimento circolare: la ghiera gira e i numeri passano sotto la linea di indice.",
+                  holes: () => [compassCircle(122)], tryIt: 'Prova: gira la ghiera di almeno 20°', tryOk: 'Ghiera girata',
+                  check: b => angularDiff(bezelRotation, b.bezel) >= 20, ok: () => `Ora sotto la linea di indice leggi <b>${readingNow()}°</b>. È così che imposti un azimut.` },
+                { title: 'Gira tutta la bussola', text: 'Trascina la <b>parte alta della base</b>, sopra la ghiera, con un movimento circolare: ruota tutta la bussola.',
+                  holes: () => [compassRect(-135, -215, 135, -124)], tryIt: 'Prova: gira la bussola di almeno 20°', tryOk: 'Bussola girata',
+                  check: b => angularDiff(bodyRotation, b.body) >= 20, ok: () => 'Così orienti la freccia di direzione verso la meta.' },
+                { title: 'Strumenti e schede', last: true,
+                  text: () => `<b>Icone ${isPhone() ? 'sopra il pannello' : 'a sinistra'}:</b> trasparenza della base, dimensione, rimetti a posto, ingrandisci.<br><br><b>Schede ${isPhone() ? 'in basso' : 'in alto'}:</b><br>· <b>Carta</b>: ricavi l'azimut tra due punti<br>· <b>Terreno</b>: ti giri finché la bussola ti porta alla meta<br>· <b>Declinazione</b>: Nord vero e Nord magnetico<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.`,
+                  holes: () => [elRect(document.getElementById('view-dock'), 6, 22), isPhone() ? elRect(document.querySelector('nav.tabbar'), 2, 16) : elRect(document.getElementById('header-right'), 6, 22)] }
+            ] },
+            carta: { label: 'Esercizio sulla carta', steps: [
+                { title: 'Scegli una carta', text: "Scegli <b>Monte Baldo</b> o <b>Monte Cusna</b>, crea una tua zona con <b>Le mie zone</b> oppure carica una tua carta. Le righe del reticolo sono il Nord della carta.",
+                  holes: () => [elRect(document.getElementById('map-toolbar'), 6, 20)] },
+                { title: 'Metti i due punti', last: true, text: "Premi <b>Posiziona A</b> e tocca la carta dove ti trovi, poi <b>Posiziona B</b> sulla meta. L'app traccia la linea A→B: su quella appoggi il bordo della bussola, poi segui i passi.",
+                  start: () => showInSheet(document.getElementById('btn-place-a')),
+                  holes: () => [elRect(document.getElementById('btn-place-a') && document.getElementById('btn-place-a').parentElement)] }
+            ] },
+            terreno: { label: 'Sul Terreno', steps: [
+                { title: 'Imposta la rotta', text: "Qui trovi la <b>rotta da seguire</b>. Gira la ghiera della bussola che tieni in mano finché sotto la linea di indice leggi quel valore.",
+                  start: () => showInSheet(document.getElementById('field-azimuth')),
+                  holes: () => [elRect(document.getElementById('field-azimuth') && document.getElementById('field-azimuth').closest('.well'))] },
+                { title: 'Girati verso la meta', last: true, text: "Ruota su te stesso con questi pulsanti, trascinando l'orizzonte o con le frecce della tastiera, finché la parte rossa dell'ago entra nella freccia di orientamento: allora la meta è davanti a te.",
+                  start: () => showInSheet(document.querySelector('[data-guide="girati"]')),
+                  holes: () => [elRect(document.querySelector('[data-guide="girati"]'))] }
+            ] }
+        };
+
+        let guide = null;   // { key, i, base, done, doneAt, raf }
+        function guideStart(key) {
+            if (guide) guideEnd(false);
+            const zm = document.getElementById('zone-modal');
+            if (zm && !zm.classList.contains('hidden')) return;
+            guide = { key, i: -1 };
+            document.body.classList.toggle('guide-on', key === 'intro');
+            const ov = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ov.id = 'gd-ov';
+            ov.innerHTML = '<defs><mask id="gd-mask"><rect id="gd-mask-bg" fill="white"/><g id="gd-mask-holes"></g></mask></defs><rect id="gd-shade" fill="rgba(20,28,30,.55)" mask="url(#gd-mask)"/>';
+            const rings = document.createElement('div'); rings.id = 'gd-rings';
+            const bub = document.createElement('div'); bub.id = 'gd-bub'; bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-live', 'polite');
+            document.body.append(ov, rings, bub);
+            guideGo(0);
+            const tick = () => { if (!guide) return; guideFrame(); guide.raf = requestAnimationFrame(tick); };
+            guide.raf = requestAnimationFrame(tick);
+        }
+        function guideGo(i) {
+            const steps = GUIDES[guide.key].steps;
+            if (i >= steps.length) { guideEnd(true); return; }
+            guide.i = i; guide.done = false; guide.doneAt = 0;
+            guide.base = { x: compassX, y: compassY, bezel: bezelRotation, body: bodyRotation };
+            const st = steps[i];
+            if (guide.key === 'intro' && isPhone() && window.collapseSheet) window.collapseSheet();
+            if (st.start) st.start();
+            guideRenderBubble();
+        }
+        function guideRenderBubble() {
+            const g = GUIDES[guide.key], st = g.steps[guide.i], n = g.steps.length, ok = guide.done;
+            const txt = ok && st.ok ? st.ok() : (typeof st.text === 'function' ? st.text() : st.text);
+            const bub = document.getElementById('gd-bub');
+            bub.classList.toggle('ok', ok);
+            bub.innerHTML = `<div class="gd-step">${ok ? 'Fatto!' : `${g.label} · ${guide.i + 1} di ${n}`}</div>
+                <div class="gd-t">${st.title}</div><div class="gd-p">${txt}</div>
+                ${st.tryIt ? `<div class="gd-try">${ok ? '✓ ' + st.tryOk : '☝ ' + st.tryIt}</div>` : ''}
+                <div class="gd-foot"><div class="gd-dots">${Array.from({ length: n }, (_, k) => `<i class="${k === guide.i ? 'on' : ''}"></i>`).join('')}</div>
+                <div style="display:flex;align-items:center;gap:14px">${st.last ? '' : `<button type="button" class="gd-skip" onclick="guideEnd(false, true)">${guide.key === 'intro' && guide.i === 0 ? 'Salta la guida' : 'Salta'}</button>`}
+                <button type="button" class="gd-next" onclick="guideGo(guide.i + 1)">${st.last ? (guide.key === 'intro' ? 'Inizia' : 'Ho capito') : (ok ? 'Avanti →' : 'Avanti')}</button></div></div>`;
+            guide.lastLayout = '';
+        }
+        function guideFrame() {
+            const st = GUIDES[guide.key].steps[guide.i];
+            // il gesto fatto davvero completa il passo; poco dopo si va avanti da soli
+            if (st.check && !guide.done && st.check(guide.base)) { guide.done = true; guide.doneAt = performance.now(); guideRenderBubble(); }
+            if (guide.done && performance.now() - guide.doneAt > 1800 && !isDragging) { guideGo(guide.i + 1); return; }
+            const W = window.innerWidth, H = window.innerHeight;
+            const holes = (st.holes ? st.holes() : []).filter(Boolean);
+            const layout = W + ',' + H + ',' + holes.map(h => h.r ? [h.cx, h.cy, h.r] : [h.x, h.y, h.w, h.h]).map(a => a.map(v => Math.round(v)).join(':')).join('|') + (guide.done ? 'ok' : '');
+            if (layout === guide.lastLayout) return;
+            guide.lastLayout = layout;
+            const ov = document.getElementById('gd-ov');
+            ov.setAttribute('width', W); ov.setAttribute('height', H);
+            ['gd-mask-bg', 'gd-shade'].forEach(id => { const r = document.getElementById(id); r.setAttribute('width', W); r.setAttribute('height', H); });
+            document.getElementById('gd-mask-holes').innerHTML = holes.map(h => h.r
+                ? `<circle cx="${h.cx}" cy="${h.cy}" r="${h.r}" fill="black"/>`
+                : `<rect x="${h.x}" y="${h.y}" width="${h.w}" height="${h.h}" rx="${h.rx}" fill="black"/>`).join('');
+            document.getElementById('gd-rings').innerHTML = holes.map(h => h.r
+                ? `<div class="gd-ring${guide.done ? ' ok' : ''}" style="left:${h.cx - h.r}px;top:${h.cy - h.r}px;width:${2 * h.r}px;height:${2 * h.r}px;border-radius:50%"></div>`
+                : `<div class="gd-ring${guide.done ? ' ok' : ''}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px;border-radius:${h.rx}px"></div>`).join('');
+            guidePlace(holes.map(h => h.r ? { x: h.cx - h.r, y: h.cy - h.r, w: 2 * h.r, h: 2 * h.r } : h)[0]);
+        }
+        // posizione del fumetto: accanto alla parte illuminata, dove c'è più spazio
+        function guidePlace(t) {
+            const bub = document.getElementById('gd-bub'), W = window.innerWidth, H = window.innerHeight;
+            const old = bub.querySelector('.gd-tail'); if (old) old.remove();
+            bub.style.width = isPhone() ? `${W - 24}px` : (guide.key === 'intro' && guide.i === 4 ? '380px' : '340px');
+            const bw = bub.offsetWidth, bh = bub.offsetHeight, gap = 22;
+            const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+            let left, top, tail = null;
+            if (!t) { left = (W - bw) / 2; top = (H - bh) / 2; }
+            else if (isPhone()) {
+                const bottomLimit = H - 64 - 10;
+                left = 12;
+                if (t.y + t.h + 14 + bh <= bottomLimit) top = t.y + t.h + 14;
+                else if (t.y - 14 - bh >= 8) top = t.y - 14 - bh;
+                else top = bottomLimit - bh;
+            } else {
+                const cy = t.y + t.h / 2, cx = t.x + t.w / 2;
+                if (t.x + t.w + gap + bw <= W - 12) { left = t.x + t.w + gap; top = clamp(cy - bh / 2, 12, H - bh - 12); tail = { left: '-7px', top: `${clamp(cy - top - 8, 18, bh - 34)}px` }; }
+                else if (t.x - gap - bw >= 12) { left = t.x - gap - bw; top = clamp(cy - bh / 2, 12, H - bh - 12); tail = { right: '-7px', top: `${clamp(cy - top - 8, 18, bh - 34)}px` }; }
+                else if (t.y + t.h + gap + bh <= H - 12) { top = t.y + t.h + gap; left = clamp(cx - bw / 2, 12, W - bw - 12); tail = { top: '-7px', left: `${clamp(cx - left - 8, 18, bw - 34)}px` }; }
+                else { top = clamp(t.y - gap - bh, 12, H - bh - 12); left = clamp(cx - bw / 2, 12, W - bw - 12); }
+            }
+            bub.style.left = `${left}px`; bub.style.top = `${top}px`;
+            if (tail) { const d = document.createElement('div'); d.className = 'gd-tail'; Object.assign(d.style, tail); bub.appendChild(d); }
+        }
+        function guideEnd(completed, skipped = false) {
+            if (!guide) return;
+            const key = guide.key;
+            cancelAnimationFrame(guide.raf);
+            ['gd-ov', 'gd-rings', 'gd-bub'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+            document.body.classList.remove('guide-on');
+            guide = null;
+            // chi salta la guida iniziale non vuole nemmeno le mini-guide
+            guideMark(key === 'intro' && skipped ? ['intro', 'carta', 'terreno'] : [key]);
+            if (key === 'intro' && currentTab === 'explore' && typeof resetCompass === 'function') resetCompass();
+        }
+        function guideRestart() {
+            guideMark(['intro', 'carta', 'terreno'], false);
+            if (typeof goHome === 'function') goHome();
+            setTimeout(() => guideStart('intro'), 350);
+        }
+        // la prima volta che si apre una scheda
+        function guideForTab(tabId) {
+            if (guide && guide.key === 'intro' && tabId !== 'explore') guideEnd(false);
+            const key = tabId === 'map-align' ? 'carta' : tabId === 'field' ? 'terreno' : null;
+            if (!key || guideSeen(key) || guide || !guideSeen('intro')) return;
+            setTimeout(() => { if (!guide && currentTab === tabId) guideStart(key); }, 700);
+        }
+        window.addEventListener('keydown', e => { if (guide && e.key === 'Escape') guideEnd(false, true); });
+        window.addEventListener('load', () => setTimeout(() => {
+            if (guideSeen('intro') || new URLSearchParams(location.search).get('zona')) return;
+            guideStart('intro');
+        }, 800));
 
         // ---------------------------------------------------------------
         // DECLINAZIONE: facoltativa, calcolata col modello magnetico mondiale per la carta scelta

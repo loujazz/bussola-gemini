@@ -18,10 +18,10 @@ Netlify è scollegato dal repository.
 
 - [ ] **"Dove sono?" (triangolazione):** sul terreno si prende l'azimut di due riferimenti veri,
       si riportano sulla carta, dove le linee si incrociano lì sei tu.
-- [ ] **Guida al primo avvio:** tre o quattro fumetti su dove toccare (ghiera, corpo, spostamento, carta).
 
 ## Fatto
 
+- [x] Guida al primo avvio: 5 fumetti in Anatomia (sposta, ghiera, corpo con prova pratica riconosciuta), mini-guide alla prima apertura di Carta e Terreno, pulsante "?" per rivederla. Non parte con il link di una zona; "Salta la guida" spegne anche le mini-guide.
 - [x] Declinazione facoltativa (interruttore spento all'inizio): valore calcolato con il modello magnetico mondiale WMM2025 per la carta o la zona scelta (Monte Baldo 4,1° E, Monte Cusna 3,9° E a fine 2026), valore a mano, "Usa la mia posizione". Accesa: riga nell'esercizio, "Porta sul terreno" imposta l'azimut magnetico e sul terreno l'ago punta al Nord magnetico. Modello valido fino al 2029: poi va aggiornato il file dei coefficienti.
 - [x] Esercizio sulla carta in tre passi: il passo 3 "Leggi l'azimut" spiega dove leggere; a passi 1 e 2 fatti compaiono un segno arancione sotto la linea di indice e una lente che mostra la ghiera ingrandita. Ghiera con tacche ogni 2° e numeri ogni 20°.
 - [x] Quiz sull'anatomia (Anatomia → Quiz): 10 domande "Dov'è?", "Cos'è questo?", "A cosa serve?", livelli Base ed Esperto, record nel browser, "Rivedi" sugli errori.
