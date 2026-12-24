@@ -5,39 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bussola e Cartografia Interattiva</title>
     <meta name="theme-color" content="#EFE9DC">
-    <!-- Font: Fraunces (titoli), Inter (testo), IBM Plex Mono (numeri) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        // Palette "Carta topografica"
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        paper:  '#EFE9DC',   // fondo pagina
-                        sheet:  '#FAF7F0',   // pannelli
-                        inset:  '#F3EEE2',   // riquadri interni
-                        card:   '#FFFDF8',   // schede e bottoni
-                        line:   '#DDD3BF',   // bordi
-                        ink:    '#1F2A2E',   // testo principale
-                        muted:  '#6A6F66',   // testo secondario
-                        faint:  '#9A9A8C',   // testo terziario
-                        accent: '#D2471C',   // arancio bussola
-                        forest: '#2E6B4F',   // conferme
-                        sea:    '#2B5F8E',   // punto A, obiettivo
-                    },
-                    fontFamily: {
-                        serif: ['Fraunces', 'Georgia', 'serif'],
-                        sans:  ['Inter', 'system-ui', 'sans-serif'],
-                        mono:  ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
-                    },
-                },
-            },
-        };
-    </script>
+    <!-- Grafica e caratteri (Fraunces, Inter, IBM Plex Mono) serviti dal sito: vendor/app.css si rigenera con tools/build.sh -->
+    <link rel="stylesheet" href="vendor/app.css">
+    <!-- App installabile e utilizzabile senza rete -->
+    <link rel="manifest" href="vendor/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="vendor/icone/favicon.png">
+    <link rel="apple-touch-icon" href="vendor/icone/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Bussola">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <style>
         body {
             font-family: 'Inter', system-ui, sans-serif;
@@ -195,6 +172,10 @@
         #help-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; flex: none; border-radius: 999px; background: #FFFDF8;
                     border: 1.5px solid #DCD2BF; font-weight: 700; font-size: 15px; color: #1F2A2E; }
         #help-btn:hover { border-color: #1F2A2E; }
+        #update-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 400; display: flex; align-items: center; gap: 14px;
+                        background: #1F2A2E; color: #FAF7F0; border-radius: 16px; padding: 10px 10px 10px 16px; font-size: 13.5px; box-shadow: 0 14px 36px rgba(20,28,30,.35); white-space: nowrap; }
+        #update-toast button { background: #FAF7F0; color: #1F2A2E; font-weight: 600; border-radius: 11px; padding: 7px 13px; }
+        @media (max-width: 639px) { #update-toast { bottom: 76px; } }
 
         /* Chip di stato */
         .chip.hidden { display: none; }
@@ -3716,6 +3697,33 @@
         }
 
         // ---------------------------------------------------------------
+        // APP SENZA RETE: sw.js salva una copia dell'app; una versione nuova si attiva con "Ricarica"
+        // ---------------------------------------------------------------
+        function showUpdateToast(reg) {
+            if (document.getElementById('update-toast')) return;
+            const t = document.createElement('div'); t.id = 'update-toast'; t.setAttribute('role', 'status');
+            t.innerHTML = '<span>Nuova versione disponibile</span><button type="button">Ricarica</button>';
+            t.querySelector('button').onclick = () => { if (reg.waiting) reg.waiting.postMessage('attiva'); else location.reload(); };
+            document.body.appendChild(t);
+        }
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+            window.addEventListener('load', async () => {
+                try {
+                    const hadController = !!navigator.serviceWorker.controller;
+                    const reg = await navigator.serviceWorker.register('sw.js');
+                    let reloading = false;
+                    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
+                    // c'è già una versione nuova scaricata (solo se l'app era già salvata: la prima volta si attiva da sola)
+                    const watch = w => w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateToast(reg); });
+                    if (reg.waiting && navigator.serviceWorker.controller) showUpdateToast(reg);
+                    reg.addEventListener('updatefound', () => watch(reg.installing));
+                    // l'app resta aperta a lungo: controllo ogni ora
+                    setInterval(() => reg.update().catch(() => {}), 3600 * 1000);
+                } catch (e) { /* senza copia offline l'app funziona lo stesso */ }
+            });
+        }
+
+        // ---------------------------------------------------------------
         // GUIDA AL PRIMO AVVIO: fumetti con la parte di cui si parla illuminata
         // ---------------------------------------------------------------
         const GUIDE_KEY = 'bussola-guida';
@@ -3763,7 +3771,7 @@
                   holes: () => [compassRect(-135, -215, 135, -124)], tryIt: 'Prova: gira la bussola di almeno 20°', tryOk: 'Bussola girata',
                   check: b => angularDiff(bodyRotation, b.body) >= 20, ok: () => 'Così orienti la freccia di direzione verso la meta.' },
                 { title: 'Strumenti e schede', last: true,
-                  text: () => `<b>Icone ${isPhone() ? 'sopra il pannello' : 'a sinistra'}:</b> trasparenza della base, dimensione, rimetti a posto, ingrandisci.<br><br><b>Schede ${isPhone() ? 'in basso' : 'in alto'}:</b><br>· <b>Carta</b>: ricavi l'azimut tra due punti<br>· <b>Terreno</b>: ti giri finché la bussola ti porta alla meta<br>· <b>Declinazione</b>: Nord vero e Nord magnetico<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.`,
+                  text: () => `<b>Icone ${isPhone() ? 'sopra il pannello' : 'a sinistra'}:</b> trasparenza della base, dimensione, rimetti a posto, ingrandisci.<br><br><b>Schede ${isPhone() ? 'in basso' : 'in alto'}:</b><br>· <b>Carta</b>: ricavi l'azimut tra due punti<br>· <b>Terreno</b>: ti giri finché la bussola ti porta alla meta<br>· <b>Declinazione</b>: Nord vero e Nord magnetico<br><br>Puoi rivedere la guida dal pulsante <b>?</b> in alto.${isPhone() ? '<br><br><b>Installala sul telefono</b> e funziona anche senza rete: su Android dal menu del browser «Installa app», su iPhone in Safari Condividi → «Aggiungi alla schermata Home».' : ''}`,
                   holes: () => [elRect(document.getElementById('view-dock'), 6, 22), isPhone() ? elRect(document.querySelector('nav.tabbar'), 2, 16) : elRect(document.getElementById('header-right'), 6, 22)] }
             ] },
             carta: { label: 'Esercizio sulla carta', steps: [
@@ -4431,6 +4439,7 @@
                 showZoneError('Non riesco a caricare la carta per scegliere la zona: controlla la connessione e riprova.');
                 return;
             }
+            if (!navigator.onLine) showZoneError('Sei senza rete: per creare una zona nuova serve internet. Le zone già create, Monte Baldo e Monte Cusna funzionano anche senza rete.');
             const cur = currentMapPack ? { lat: (currentMapPack.bounds.north + currentMapPack.bounds.south) / 2, lon: (currentMapPack.bounds.west + currentMapPack.bounds.east) / 2 } : null;
             const center = opts.lat != null ? [opts.lat, opts.lon] : cur ? [cur.lat, cur.lon] : [44.4, 10.9];
             const zoom = opts.lat != null || cur ? 11.75 : 7;
@@ -4467,6 +4476,7 @@
             const q = document.getElementById('zm-search').value.trim();
             const msg = document.getElementById('zm-search-msg');
             if (!q || !zoneMap) return;
+            if (!navigator.onLine) { msg.textContent = 'Sei senza rete: la ricerca per nome non è disponibile.'; return; }
             const wait = 1100 - (Date.now() - lastSearchAt);
             if (wait > 0) await new Promise(r => setTimeout(r, wait));
             lastSearchAt = Date.now();
@@ -4497,6 +4507,7 @@
 
         async function startZoneCreation() {
             if (zoneAbort || !zoneMap) return;
+            if (!navigator.onLine) { showZoneError('Sei senza rete: per creare una zona nuova serve internet. Le zone già create, Monte Baldo e Monte Cusna funzionano anche senza rete.'); return; }
             const c = zoneMap.getCenter();
             const lat = +c.lat.toFixed(5), lon = +c.lng.toFixed(5);
             const name = (document.getElementById('zm-name').value.trim() || document.getElementById('zm-search').value.trim()
@@ -4628,6 +4639,7 @@
         async function retryZoneTrails(id, btn) {
             const z = MAP_PACKS[id];
             if (!z) return;
+            if (!navigator.onLine) { showZoneToast('Sei senza rete: riprova quando c\'è connessione.', 'err'); return; }
             if (btn) btn.disabled = true;
             showZoneToast('Scarico i sentieri…');
             try {

@@ -4,15 +4,15 @@ Lavoro su un branch; il sito si aggiorna da GitHub con il pannello `deploy/aggio
 branch di lavoro → `/cai/bussola-prova/`, `main` → `/cai/bussola/`. Il webhook non funziona dietro il proxy di Aruba.
 Netlify è scollegato dal repository.
 
+**Dopo ogni modifica di `index.html` lanciare `tools/build.sh`**: rigenera `vendor/app.css` (grafica, con
+Tailwind) e `sw.js` (copia per l'uso senza rete, con la nuova versione che fa comparire "Ricarica").
+
 ## 1. Da sistemare
 
 
 ## 2. Tecnici
 
-- [ ] **Niente servizi esterni all'avvio.** Sostituire Tailwind preso da internet (pensato per le prove)
-      con un file di stile già pronto nello zip; caricare i font dal sito stesso.
-- [ ] **App installabile e funzionante senza rete** (Home del telefono, offline con carte e zone salvate).
-      Dopo il punto sopra.
+(nessuno aperto)
 
 ## 3. Nuovi contenuti didattici
 
@@ -21,6 +21,10 @@ Netlify è scollegato dal repository.
 
 ## Fatto
 
+- [x] Niente servizi esterni all'avvio: grafica in `vendor/app.css` (Tailwind generato), caratteri in `vendor/fonts/` (licenza OFL).
+- [x] App installabile e utilizzabile senza rete: `vendor/manifest.webmanifest`, icone in `vendor/icone/`, `sw.js` salva
+      pagina, grafica, caratteri, carte e sentieri (circa 2,3 MB). Avviso "Nuova versione disponibile · Ricarica".
+      Senza rete non si possono creare zone nuove né cercare per nome (messaggio chiaro).
 - [x] Guida al primo avvio: 5 fumetti in Anatomia (sposta, ghiera, corpo con prova pratica riconosciuta), mini-guide alla prima apertura di Carta e Terreno, pulsante "?" per rivederla. Non parte con il link di una zona; "Salta la guida" spegne anche le mini-guide.
 - [x] Declinazione facoltativa (interruttore spento all'inizio): valore calcolato con il modello magnetico mondiale WMM2025 per la carta o la zona scelta (Monte Baldo 4,1° E, Monte Cusna 3,9° E a fine 2026), valore a mano, "Usa la mia posizione". Accesa: riga nell'esercizio, "Porta sul terreno" imposta l'azimut magnetico e sul terreno l'ago punta al Nord magnetico. Modello valido fino al 2029: poi va aggiornato il file dei coefficienti.
 - [x] Esercizio sulla carta in tre passi: il passo 3 "Leggi l'azimut" spiega dove leggere; a passi 1 e 2 fatti compaiono un segno arancione sotto la linea di indice e una lente che mostra la ghiera ingrandita. Ghiera con tacche ogni 2° e numeri ogni 20°.

@@ -13,7 +13,7 @@
  *  - GitHub (webhook "push", firmato con la chiave), se raggiunge il sito.
  *
  * Il sito scarica lo zip del commit da GitHub e copia SOLO i file dell'app
- * (index.html, sentieri.php, maps/*.webp|json, vendor/...). Non cancella nulla
+ * (index.html, sw.js, sentieri.php, maps/*.webp|json, vendor/...). Non cancella nulla
  * e non tocca cache-sentieri/ né il resto del sito.
  */
 
@@ -24,7 +24,7 @@ const RAMI = [                       // ramo GitHub => cartella sul sito (accant
 ];
 const NOMI = ['sito' => 'main', 'prova' => 'claude/explain-code-kJ4KB'];
 const MAX_ZIP = 50 * 1024 * 1024;
-const FILE_APP = '#^(index\.html|sentieri\.php|maps/[A-Za-z0-9._-]+\.(webp|json)|vendor/[A-Za-z0-9._/-]+)$#';
+const FILE_APP = '#^(index\.html|sw\.js|sentieri\.php|maps/[A-Za-z0-9._-]+\.(webp|json)|vendor/[A-Za-z0-9._/-]+)$#';
 
 date_default_timezone_set('Europe/Rome');
 header('Content-Type: text/plain; charset=utf-8');
