@@ -1180,7 +1180,8 @@
                                 Porta sul terreno
                                 <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                             </button>
-                            <span id="ex-field-hint" class="text-[11.5px] text-[#2F4A3D]">continua con la ghiera già impostata</span>
+                            <button onclick="restartMapExercise()" class="btn btn-ghost" title="Cancella A e B e rimetti la bussola a posto"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Ricomincia</button>
+                            <span id="ex-field-hint" class="w-full text-[11.5px] text-[#2F4A3D]">continua con la ghiera già impostata</span>
                         </div>
                     </div>
 
@@ -1323,6 +1324,7 @@
                             <span id="field-success-text">Davanti a te, a <strong id="field-success-azimuth" class="font-mono text-forest">—</strong>, c'è la <strong>Cima della Croce</strong>.
                             Tienila come riferimento e cammina; a ogni tappa ripeti il controllo.</span>
                         </p>
+                        <button id="field-restart" onclick="restartFieldExercise()" class="btn btn-ghost mt-3"><svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span id="field-restart-label">Ricomincia</span></button>
                     </div>
                 </div>
             </section>
@@ -2348,6 +2350,8 @@
         }
 
         function updateFieldPlacesText() {
+            const rl = document.getElementById('field-restart-label');
+            if (rl) rl.textContent = fieldSource === 'carta' ? 'Ricomincia dalla carta' : 'Ricomincia';
             const note = document.getElementById('field-src-note');
             const succ = document.getElementById('field-success-text');
             const azHtml = `<strong id="field-success-azimuth" class="font-mono text-forest">${fieldAzimuth}°</strong>`;
@@ -2386,6 +2390,28 @@
         function randomStartHeading(az) {
             const off = 60 + Math.random() * 90;
             return normDeg(Math.round(az + (Math.random() < 0.5 ? -off : off)));
+        }
+
+        // Ricomincia l'esercizio sulla carta: niente A e B, bussola dritta e a posto, stessa carta
+        // Mostra il riquadro verde dell'esercizio riuscito e scorre la scheda fin lì, così si vede subito "Ricomincia"
+        function tvRevealSuccess(el) {
+            if (!el.classList.contains('hidden')) return;
+            el.classList.remove('hidden');
+            setTimeout(() => { if (!el.classList.contains('hidden') && el.offsetParent) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 250);
+        }
+
+        function restartMapExercise() {
+            if (currentTab !== 'map-align') switchTab('map-align');
+            resetPoints();
+            resetCompass();
+        }
+
+        // Ricomincia sul terreno: con l'azimut casuale nuovo giro; con quello dalla carta si riparte dalla carta
+        function restartFieldExercise() {
+            if (fieldSource === 'carta') { restartMapExercise(); return; }
+            bezelRotation = 0;
+            applyRotations();
+            newFieldRound();
         }
 
         function newFieldRound() {
@@ -2463,7 +2489,8 @@
             if (st.onCourse) set('field-step3-badge', 'badge-ok', 'Meta in vista');
             else set('field-step3-badge', 'badge-idle', st.needleIn ? 'ghiera da correggere' : 'dopo il passo 2');
 
-            document.getElementById('field-success-panel').classList.toggle('hidden', !st.onCourse);
+            const fsp = document.getElementById('field-success-panel');
+            if (st.onCourse) tvRevealSuccess(fsp); else fsp.classList.add('hidden');
             document.getElementById('field-success-azimuth').textContent = `${st.target}°`;
 
             if (st.onCourse) updateStatus(`<span class="dot bg-forest"></span> In rotta`);
@@ -3633,7 +3660,7 @@
 
             if (isBodyAligned && isBezelAligned) {
                 renderExDecl();
-                if (successPanel) successPanel.classList.remove('hidden');
+                if (successPanel) tvRevealSuccess(successPanel);
                 const azEl = document.getElementById('success-azimuth');
                 if (azEl) azEl.textContent = `${compassReading}°`;
             } else {
