@@ -4395,7 +4395,7 @@
         function tvMode(m) {
             tvClosePops();
             if (m === 'terreno') { if (currentTab !== 'field') switchTab('field'); }
-            else if (currentTab === 'field') leaveField();
+            else if (currentTab !== 'map-align') switchTab('map-align');   // Carta porta sempre alla carta, anche dalla Home
         }
 
         function tvCancelPlacing() {
@@ -4447,6 +4447,11 @@
             if (id.startsWith('btn-map-zona-')) { const z = MAP_PACKS[id.slice(8)]; return z ? z.name : 'Zona'; }
             return 'Carta';
         }
+        // Scegliere una carta dal menu porta sempre alla carta (dalla Home o dal terreno)
+        function tvEnsureCarta() {
+            if (currentTab !== 'map-align') switchTab('map-align');
+        }
+
         function tvMapChanged(id) {
             tvActiveMap = id || 'btn-hide-map';
             const a = tvEl('tv-map-chip'), b = tvEl('tv-map-chip2');
@@ -4515,6 +4520,10 @@
         }
 
         function setupTavolo() {
+            tvEl('tv-pop-map').addEventListener('click', e => {
+                const it = e.target.closest('.tvm-item, .zp-item');
+                if (it && !e.target.closest('.zm-ib')) tvEnsureCarta();
+            }, true);
             window.addEventListener('resize', () => requestAnimationFrame(tvRefitBench));
             // i contenuti di sempre, spostati nei riquadri nuovi
             const calc = tvEl('section-calc'); calc.classList.remove('hidden'); tvEl('tv-pop-decl').appendChild(calc);
